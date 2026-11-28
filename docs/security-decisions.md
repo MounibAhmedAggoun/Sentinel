@@ -474,7 +474,6 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Known gaps:** The chain is tested only by a real scan of one site, with no
   automated test. TLS-008 to TLS-011 read the leaf only.
 
-
 ## security.txt check and the first body read (N-02)
 
 - **Decision:** Every scan now requests `https://<target>/.well-known/security.txt`
