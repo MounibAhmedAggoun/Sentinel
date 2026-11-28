@@ -114,6 +114,7 @@ export function buildReport(input: BuildReportInput): Report {
     dns: scan.dns,
     http: redactHttp(scan.http),
     httpPlain: redactHttp(scan.httpPlain),
+    securityTxt: scan.securityTxt,
     tcp: scan.tcp,
     tls: scan.tls,
     findings,

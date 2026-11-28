@@ -3,6 +3,7 @@ import { disclosureRules } from './rules/disclosure.js';
 import { dnsRules } from './rules/dns.js';
 import { headerRules } from './rules/headers.js';
 import { redirectRules } from './rules/redirect.js';
+import { securityTxtRules } from './rules/security-txt.js';
 import { tcpRules } from './rules/tcp.js';
 import { tlsRules } from './rules/tls.js';
 import type { Finding, Rule, ScanResult } from './types.js';
@@ -13,6 +14,7 @@ export const ALL_RULES: readonly Rule[] = [
   disclosureRules,
   redirectRules,
   cookieRules,
+  securityTxtRules,
   tlsRules,
   dnsRules,
   tcpRules,

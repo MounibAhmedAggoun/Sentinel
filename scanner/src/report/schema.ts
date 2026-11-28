@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.3';
+export const SCHEMA_VERSION = '1.4';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -118,6 +118,21 @@ const tls = z.union([
   z.object({ ok: z.literal(false), error: z.object({ code: z.string(), message: z.string() }) }),
 ]);
 
+const securityTxt = z.object({
+  url: z.string(),
+  finalUrl: z.string().nullable(),
+  status: z.number().nullable(),
+  contentType: z.string().nullable(),
+  observed: z.boolean(),
+  hasContact: z.boolean(),
+  expiresCount: z.number(),
+  expires: z.string().nullable(),
+  expired: z.boolean(),
+  signed: z.boolean(),
+  truncated: z.boolean(),
+  error: z.object({ code: z.string(), message: z.string() }).nullable(),
+});
+
 const finding = z.object({
   ruleId: z.string(),
   title: z.string(),
@@ -137,6 +152,7 @@ export const reportSchema = z.object({
   dns,
   http: httpResult,
   httpPlain: httpResult,
+  securityTxt,
   tcp,
   tls,
   findings: z.array(finding),

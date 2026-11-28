@@ -1390,4 +1390,46 @@ certbot renew --dry-run`,
       },
     ],
   },
+
+  'HTTP-015': {
+    why: 'A security.txt file tells researchers how to report a security problem. RFC 9116 asks sites to serve it at /.well-known/security.txt over HTTPS as plain text. Without it, someone who finds a problem may not know who to tell. Sentinel counts the file as observed only when the answer is 200 with a text/plain content type, so a web page that answers every path with 200 does not count.',
+    falsePositives:
+      'Not publishing the file is not a weakness, which is why this is informational. A site can have its contact details somewhere else, for example a page or a bug bounty program. The RFC also allows the older location /security.txt for compatibility, and Sentinel does not check it. The file may be served on a different name, such as the www name instead of the bare domain. A file served with another content type, such as application/octet-stream, counts as not observed. Sentinel follows redirects with the same address checks as every other request. If the HTTPS request itself failed, this rule is not reported at all.',
+    fixes: [
+      {
+        server: 'security.txt',
+        snippet: `# Serve this file at https://example.com/.well-known/security.txt
+# as text/plain. Contact and Expires are required.
+Contact: mailto:security@example.com
+# Use a date less than a year ahead, and update the file before it passes.
+Expires: 2027-06-30T00:00:00Z`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 9116: A File Format to Aid in Security Vulnerability Disclosure',
+        url: 'https://www.rfc-editor.org/rfc/rfc9116',
+      },
+    ],
+  },
+
+  'HTTP-016': {
+    why: 'RFC 9116 says a security.txt file must have a Contact field and exactly one Expires field. Contact says where to report a problem. Expires says when the information goes stale. A file with no Contact is of no use to a researcher. A file with a missing, repeated or past Expires may be ignored, and the RFC notes that having no file can be better than having stale information in it.',
+    falsePositives:
+      'Sentinel reads only the first 64 KB of the file and looks at the field names, not at the values of Contact. It does not check the OpenPGP signature of a signed file, and it does not follow Policy or Encryption links. An Expires value is read as a date, so a value Sentinel cannot read is reported even if another tool accepts it. A date that was valid when the scan started can have passed by the time you read the report.',
+    fixes: [
+      {
+        server: 'security.txt',
+        snippet: `Contact: mailto:security@example.com
+# Exactly one Expires field, less than a year ahead.
+Expires: 2027-06-30T00:00:00Z`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 9116: A File Format to Aid in Security Vulnerability Disclosure',
+        url: 'https://www.rfc-editor.org/rfc/rfc9116',
+      },
+    ],
+  },
 };

@@ -42,3 +42,34 @@ export interface HttpResult {
   hops: HttpHop[];
   error: HttpError | null;
 }
+
+/**
+ * What Sentinel saw at /.well-known/security.txt (RFC 9116). The text of the
+ * file is never stored, because its Contact lines can hold a person's email
+ * address or phone number.
+ */
+export interface SecurityTxtResult {
+  /** The URL that was requested first. */
+  url: string;
+  /** The URL of the last response, after any redirects. Null when no response came. */
+  finalUrl: string | null;
+  /** HTTP status of the last response. Null when no response came. */
+  status: number | null;
+  /** The Content-Type header of the last response, without parameters. Null when absent. */
+  contentType: string | null;
+  /** True when the response was 200 with a text/plain content type, so a file was served. */
+  observed: boolean;
+  /** True when the file has at least one Contact field. */
+  hasContact: boolean;
+  /** How many Expires fields the file has. */
+  expiresCount: number;
+  /** The first Expires value as an ISO 8601 timestamp. Null when absent or unreadable. */
+  expires: string | null;
+  /** True when that Expires date was already in the past when the scan ran. */
+  expired: boolean;
+  /** True when the file is wrapped in an OpenPGP cleartext signature. The signature is not checked. */
+  signed: boolean;
+  /** True when the file was longer than the size limit and only the start was read. */
+  truncated: boolean;
+  error: HttpError | null;
+}

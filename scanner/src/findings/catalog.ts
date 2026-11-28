@@ -117,6 +117,20 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
     summary: 'The Content-Security-Policy has no base-uri directive.',
   },
   {
+    id: 'HTTP-015',
+    area: 'http',
+    title: 'security.txt not observed',
+    severities: ['informational'],
+    summary: 'No security.txt file was served at /.well-known/security.txt.',
+  },
+  {
+    id: 'HTTP-016',
+    area: 'http',
+    title: 'security.txt observed with a problem',
+    severities: ['low'],
+    summary: 'The security.txt file has no Contact field, no usable Expires field, or has expired.',
+  },
+  {
     id: 'COOKIE-001',
     area: 'cookie',
     title: 'Cookie flag not observed: Secure',

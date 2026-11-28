@@ -1,6 +1,6 @@
 import type { Severity } from '@sentinel/core';
 import type { DnsResult } from '../dns/types.js';
-import type { HttpResult } from '../http/types.js';
+import type { HttpResult, SecurityTxtResult } from '../http/types.js';
 import type { TcpScanOutcome } from '../tcp/scan.js';
 import type { TlsOutcome } from '../tls/types.js';
 
@@ -10,6 +10,7 @@ export interface ScanResult {
   dns: DnsResult;
   http: HttpResult;
   httpPlain: HttpResult;
+  securityTxt: SecurityTxtResult;
   tcp: TcpScanOutcome;
   tls: TlsOutcome;
 }

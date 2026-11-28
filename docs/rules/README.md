@@ -16,6 +16,8 @@
 | [HTTP-012](HTTP-012.md)     | informational              | Strict-Transport-Security observed without preload                      |
 | [HTTP-013](HTTP-013.md)     | informational              | Content-Security-Policy observed without an object-src restriction      |
 | [HTTP-014](HTTP-014.md)     | informational              | Content-Security-Policy observed without a base-uri directive           |
+| [HTTP-015](HTTP-015.md)     | informational              | security.txt not observed                                               |
+| [HTTP-016](HTTP-016.md)     | low                        | security.txt observed with a problem                                    |
 | [COOKIE-001](COOKIE-001.md) | low                        | Cookie flag not observed: Secure                                        |
 | [COOKIE-002](COOKIE-002.md) | low                        | Cookie flag not observed: HttpOnly                                      |
 | [COOKIE-003](COOKIE-003.md) | low                        | Cookie flag not observed: SameSite                                      |

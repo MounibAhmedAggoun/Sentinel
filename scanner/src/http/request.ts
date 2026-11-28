@@ -19,6 +19,10 @@ export interface RawResponse {
   headers: Record<string, string | string[]>;
   remoteIp: string;
   timingMs: number;
+  /** Only set when a body was asked for (maxBodyBytes). At most that many bytes, read as UTF-8. */
+  body?: string;
+  /** Only set when a body was asked for. True when the body was longer than the limit or too slow. */
+  truncated?: boolean;
 }
 
 const TLS_ERROR = /^(ERR_TLS|ERR_SSL|CERT_|UNABLE_TO_|SELF_SIGNED|DEPTH_ZERO|HOSTNAME_MISMATCH)/;
@@ -38,12 +42,13 @@ function toHttpError(err: unknown): HttpRequestError {
 /**
  * Sends one GET request to a pre-validated IP. The hostname is only used for the
  * Host header and TLS name check, never for a new DNS lookup (prevents DNS rebinding).
- * Only the headers are read. The body is never downloaded.
+ * Only the headers are read, unless maxBodyBytes is set. Then at most that many
+ * bytes of the body are read too, and the rest is never downloaded.
  */
 export function requestOnce(
   url: URL,
   ip: string,
-  options: { timeoutMs: number },
+  options: { timeoutMs: number; maxBodyBytes?: number },
 ): Promise<RawResponse> {
   return new Promise((resolve, reject) => {
     let timer: NodeJS.Timeout | undefined;
@@ -92,8 +97,35 @@ export function requestOnce(
             remoteIp: ip,
             timingMs: Math.round(performance.now() - started),
           };
-          res.destroy();
-          resolve(result);
+          const limit = options.maxBodyBytes;
+          if (limit === undefined) {
+            res.destroy();
+            resolve(result);
+            return;
+          }
+
+          const chunks: Buffer[] = [];
+          let size = 0;
+          let finished = false;
+          const finish = (slow: boolean): void => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            res.destroy();
+            resolve({
+              ...result,
+              body: Buffer.concat(chunks).subarray(0, limit).toString('utf8'),
+              truncated: slow || size > limit,
+            });
+          };
+          timer = setTimeout(() => finish(true), options.timeoutMs);
+          res.on('data', (chunk: Buffer) => {
+            chunks.push(chunk);
+            size += chunk.length;
+            if (size > limit) finish(false);
+          });
+          res.on('end', () => finish(false));
+          res.on('error', () => finish(true));
         },
       );
 
