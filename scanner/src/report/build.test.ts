@@ -94,6 +94,18 @@ describe('buildReport', () => {
     expect(build(scan).errors).toEqual([{ module: 'httpPlain', code: 'TIMEOUT', message: 'slow' }]);
   });
 
+  it('lists a failed security.txt request as an error', () => {
+    const base = makeScan();
+    const scan = {
+      ...base,
+      securityTxt: { ...base.securityTxt, error: { code: 'TIMEOUT' as const, message: 'slow' } },
+    };
+
+    expect(build(scan).errors).toEqual([
+      { module: 'securityTxt', code: 'TIMEOUT', message: 'slow' },
+    ]);
+  });
+
   it('never puts cookie values in the report, and drops the raw header entirely', () => {
     const scan = scanWithHeaders({ 'set-cookie': ['sid=SUPERSECRET123; Secure; HttpOnly'] });
     const text = JSON.stringify(build(scan));

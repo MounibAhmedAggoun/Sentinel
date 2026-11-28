@@ -91,6 +91,9 @@ function collectErrors(scan: ScanResult): ReportError[] {
   }
   if (scan.http.error !== null) errors.push({ module: 'http', ...scan.http.error });
   if (scan.httpPlain.error !== null) errors.push({ module: 'httpPlain', ...scan.httpPlain.error });
+  if (scan.securityTxt.error !== null) {
+    errors.push({ module: 'securityTxt', ...scan.securityTxt.error });
+  }
   if (!scan.tcp.ok) errors.push({ module: 'tcp', ...scan.tcp.error });
   if (!scan.tls.ok) errors.push({ module: 'tls', ...scan.tls.error });
 
