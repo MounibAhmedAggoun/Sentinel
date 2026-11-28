@@ -473,3 +473,41 @@ A running log. Add an entry whenever a security-relevant choice is made.
   the report small and free of bulk data.
 - **Known gaps:** The chain is tested only by a real scan of one site, with no
   automated test. TLS-008 to TLS-011 read the leaf only.
+
+
+## security.txt check and the first body read (N-02)
+
+- **Decision:** Every scan now requests `https://<target>/.well-known/security.txt`
+  through the same address checks and redirect handling as the other HTTP
+  requests. It is the only request whose body Sentinel reads. All other
+  requests still read the headers only.
+- **Body limits:** At most 64 KB of the body is read, and the read stops at
+  the limit or at the request timeout. The RFC suggests a researcher's parser
+  may skip files over 32 KB, so the limit is more generous than that. A body
+  that is cut off is reported as `truncated`.
+- **What is stored:** The report keeps whether a file was observed, the
+  status, the content type, whether a Contact field was present, how many
+  Expires fields there were, the first Expires date, whether it had passed,
+  and whether the file was signed. The text of the file is never stored,
+  because Contact lines can hold a person's email address or phone number.
+  This changes the report format, so `schemaVersion` went from `1.3` to `1.4`.
+- **What counts as observed:** A 200 response with a `text/plain` content
+  type. A web page that answers every path with 200 does not count.
+- **Rules:** HTTP-015 (not observed, informational) is not reported when the
+  request itself failed, since that is listed under the scan errors instead.
+  HTTP-016 (low) covers a missing Contact, a missing Expires, more than one
+  Expires, an Expires that is not a date, and an Expires that has passed. The
+  RFC says Contact and Expires must be present and Expires must not appear
+  more than once. The "has passed" check is done when the scan runs, so the
+  rule stays a pure function.
+- **Known limit of the version bump:** The schema version is an exact match,
+  so a report saved with `1.0` to `1.3` no longer passes `sentinel validate`
+  on a build that writes `1.4`. Accepting several versions would be separate
+  work and has not been done.
+- **Known gaps:** Sentinel does not check the OpenPGP signature, the
+  `Canonical` field, or the `Policy` and `Encryption` links, and it does not
+  look at the older `/security.txt` location. The HTTPS path was run against
+  real sites only for a 404 answer (`example.com`) and a failed connection
+  (`scanme.nmap.org`). No live site with a security.txt file was scanned. The
+  body reader and the parser are tested with real local servers and the
+  examples from the RFC.
