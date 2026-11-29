@@ -1523,4 +1523,76 @@ add_header Vary Origin always;`,
       },
     ],
   },
+
+  'HTTP-020': {
+    why: 'HTTP/3 runs HTTP over QUIC and can load pages faster on poor or changing networks. A browser usually learns that a site offers it from an Alt-Svc response header that lists the h3 protocol, and uses it on later connections. Without that header, a browser has no hint from the response that HTTP/3 is available.',
+    falsePositives:
+      'A server can also advertise HTTP/3 through a DNS HTTPS record, which Sentinel does not look at, so a site can offer HTTP/3 and still be reported. HTTP/2 and HTTP/1.1 work well for most sites, which is why this is informational. A server may send Alt-Svc only on some responses or paths, and Sentinel reads the final response of one request. Sentinel reads the header text, and does not try to connect over HTTP/3.',
+    fixes: [
+      {
+        server: 'nginx',
+        snippet: `# Needs nginx 1.25 or newer built with QUIC support.
+server {
+    listen 443 ssl;
+    listen 443 quic reuseport;
+    http3 on;
+    add_header Alt-Svc 'h3=":443"; ma=86400';
+}`,
+      },
+      {
+        server: 'Caddy',
+        snippet: `# Recent Caddy versions enable HTTP/3 and send Alt-Svc by default.
+# If it was restricted, allow it again in the global options:
+{
+    servers {
+        protocols h1 h2 h3
+    }
+}`,
+      },
+    ],
+    references: [
+      {
+        title: 'MDN: Alt-Svc',
+        url: 'https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Alt-Svc',
+      },
+      {
+        title: 'RFC 9114: HTTP/3',
+        url: 'https://www.rfc-editor.org/rfc/rfc9114',
+      },
+    ],
+  },
+
+  'HTTP-021': {
+    why: 'A visitor who types the http:// address, or follows an old link, is redirected to HTTPS. A permanent redirect (301 or 308) can be remembered by a browser, so later visits can go straight to HTTPS. A temporary redirect (302, 303 or 307) is not meant to be remembered, so each such visit may start on plain HTTP again. The Strict-Transport-Security header is the stronger fix, and a permanent redirect works well with it.',
+    falsePositives:
+      'A temporary redirect is not a weakness by itself, which is why this is informational. Some sites use one on purpose, for example while testing. A server can still make a temporary redirect cacheable with explicit caching headers, and Sentinel does not look at those. Only a redirect that stays on the same host name is reported. Sentinel reads the first redirect of one plain-HTTP request.',
+    fixes: [
+      {
+        server: 'nginx',
+        snippet: `server {
+    listen 80;
+    return 301 https://$host$request_uri;
+}`,
+      },
+      {
+        server: 'Apache',
+        snippet: `<VirtualHost *:80>
+    ServerName example.com
+    Redirect permanent / https://example.com/
+</VirtualHost>`,
+      },
+      {
+        server: 'Caddy',
+        snippet: `http://example.com {
+    redir https://example.com{uri} permanent
+}`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 9110: HTTP Semantics, redirection status codes',
+        url: 'https://www.rfc-editor.org/rfc/rfc9110',
+      },
+    ],
+  },
 };

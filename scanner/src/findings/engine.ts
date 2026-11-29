@@ -1,3 +1,4 @@
+import { behaviorRules } from './rules/behavior.js';
 import { cookieRules } from './rules/cookies.js';
 import { disclosureRules } from './rules/disclosure.js';
 import { dnsRules } from './rules/dns.js';
@@ -13,6 +14,7 @@ export const ALL_RULES: readonly Rule[] = [
   headerRules,
   disclosureRules,
   redirectRules,
+  behaviorRules,
   cookieRules,
   securityTxtRules,
   tlsRules,

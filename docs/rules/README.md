@@ -21,6 +21,8 @@
 | [HTTP-017](HTTP-017.md)     | informational              | Security header not observed: Permissions-Policy                        |
 | [HTTP-018](HTTP-018.md)     | informational              | Cross-origin isolation headers not observed                             |
 | [HTTP-019](HTTP-019.md)     | low                        | CORS observed allowing the origin "null"                                |
+| [HTTP-020](HTTP-020.md)     | informational              | HTTP/3 not observed as advertised                                       |
+| [HTTP-021](HTTP-021.md)     | informational              | Temporary redirect from HTTP to HTTPS observed                          |
 | [COOKIE-001](COOKIE-001.md) | low                        | Cookie flag not observed: Secure                                        |
 | [COOKIE-002](COOKIE-002.md) | low                        | Cookie flag not observed: HttpOnly                                      |
 | [COOKIE-003](COOKIE-003.md) | low                        | Cookie flag not observed: SameSite                                      |

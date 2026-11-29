@@ -11,6 +11,7 @@ export const CLEAN_HEADERS: Record<string, string | string[]> = {
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-embedder-policy': 'require-corp',
   'cross-origin-resource-policy': 'same-origin',
+  'alt-svc': 'h3=":443"; ma=86400',
 };
 
 /**

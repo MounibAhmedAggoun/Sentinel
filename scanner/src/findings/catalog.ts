@@ -153,6 +153,20 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
     summary: 'The response has Access-Control-Allow-Origin set to null.',
   },
   {
+    id: 'HTTP-020',
+    area: 'http',
+    title: 'HTTP/3 not observed as advertised',
+    severities: ['informational'],
+    summary: 'The response has no Alt-Svc header that advertises HTTP/3.',
+  },
+  {
+    id: 'HTTP-021',
+    area: 'http',
+    title: 'Temporary redirect from HTTP to HTTPS observed',
+    severities: ['informational'],
+    summary: 'The redirect from HTTP to HTTPS uses a temporary status code.',
+  },
+  {
     id: 'COOKIE-001',
     area: 'cookie',
     title: 'Cookie flag not observed: Secure',

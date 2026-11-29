@@ -20,6 +20,7 @@ exports[`evaluate > matches a snapshot of rule IDs and severities for a bad scan
   "informational HTTP-017",
   "informational HTTP-018",
   "informational HTTP-006",
+  "informational HTTP-020",
   "informational DNS-003",
 ]
 `;

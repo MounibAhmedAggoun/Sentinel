@@ -158,6 +158,17 @@ exports[`buildReport > matches a snapshot 1`] = `
       "severity": "informational",
       "title": "Version information observed in Server header",
     },
+    {
+      "description": "The response from https://example.com/ did not include an Alt-Svc header advertising HTTP/3. A server can also offer HTTP/3 through a DNS HTTPS record, which Sentinel does not look at, and HTTP/2 or HTTP/1.1 work well for most sites.",
+      "evidence": {
+        "altSvc": null,
+        "url": "https://example.com/",
+      },
+      "remediation": "Consider enabling HTTP/3 if the web server, proxy or CDN supports it, and advertise it with an Alt-Svc header.",
+      "ruleId": "HTTP-020",
+      "severity": "informational",
+      "title": "HTTP/3 not observed as advertised",
+    },
   ],
   "finishedAt": "2026-10-01T10:00:02.500Z",
   "http": {
@@ -194,6 +205,7 @@ exports[`buildReport > matches a snapshot 1`] = `
       {
         "cookies": [],
         "headers": {
+          "alt-svc": "h3=":443"; ma=86400",
           "content-security-policy": "default-src 'self'; base-uri 'self'; frame-ancestors 'none'",
           "cross-origin-embedder-policy": "require-corp",
           "cross-origin-opener-policy": "same-origin",
