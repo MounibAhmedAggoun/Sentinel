@@ -17,6 +17,8 @@ exports[`evaluate > matches a snapshot of rule IDs and severities for a bad scan
   "low COOKIE-003",
   "low DNS-001",
   "low DNS-002",
+  "informational HTTP-017",
+  "informational HTTP-018",
   "informational HTTP-006",
   "informational DNS-003",
 ]

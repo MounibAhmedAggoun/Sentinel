@@ -63,5 +63,32 @@ exports[`headerRules > matches a snapshot for a bare response 1`] = `
     "severity": "low",
     "title": "Security header not observed: Referrer-Policy",
   },
+  {
+    "description": "The Permissions-Policy header was not observed in the response from https://example.com/. A Permissions-Policy lets a site switch off browser features it does not use, such as the camera or location, for its own pages and for frames it embeds.",
+    "evidence": {
+      "header": "Permissions-Policy",
+      "present": false,
+      "url": "https://example.com/",
+    },
+    "remediation": "Consider adding a Permissions-Policy that turns off the browser features this site does not need.",
+    "ruleId": "HTTP-017",
+    "severity": "informational",
+    "title": "Security header not observed: Permissions-Policy",
+  },
+  {
+    "description": "The response from https://example.com/ did not include Cross-Origin-Opener-Policy, Cross-Origin-Embedder-Policy, Cross-Origin-Resource-Policy. These headers let a site control how other sites can open it, embed it or load its resources. Many sites do not need them.",
+    "evidence": {
+      "missing": [
+        "Cross-Origin-Opener-Policy",
+        "Cross-Origin-Embedder-Policy",
+        "Cross-Origin-Resource-Policy",
+      ],
+      "url": "https://example.com/",
+    },
+    "remediation": "Consider whether this site should set these headers. They can break embeds and pop-ups, so test before enabling them.",
+    "ruleId": "HTTP-018",
+    "severity": "informational",
+    "title": "Cross-origin isolation headers not observed",
+  },
 ]
 `;

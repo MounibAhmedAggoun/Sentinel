@@ -18,6 +18,9 @@
 | [HTTP-014](HTTP-014.md)     | informational              | Content-Security-Policy observed without a base-uri directive           |
 | [HTTP-015](HTTP-015.md)     | informational              | security.txt not observed                                               |
 | [HTTP-016](HTTP-016.md)     | low                        | security.txt observed with a problem                                    |
+| [HTTP-017](HTTP-017.md)     | informational              | Security header not observed: Permissions-Policy                        |
+| [HTTP-018](HTTP-018.md)     | informational              | Cross-origin isolation headers not observed                             |
+| [HTTP-019](HTTP-019.md)     | low                        | CORS observed allowing the origin "null"                                |
 | [COOKIE-001](COOKIE-001.md) | low                        | Cookie flag not observed: Secure                                        |
 | [COOKIE-002](COOKIE-002.md) | low                        | Cookie flag not observed: HttpOnly                                      |
 | [COOKIE-003](COOKIE-003.md) | low                        | Cookie flag not observed: SameSite                                      |

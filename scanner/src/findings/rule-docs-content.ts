@@ -1432,4 +1432,95 @@ Expires: 2027-06-30T00:00:00Z`,
       },
     ],
   },
+
+  'HTTP-017': {
+    why: 'A Permissions-Policy header lets a site switch off browser features it does not use, such as the camera, the microphone or location, for its own pages and for any frames it embeds. If a page is ever abused, or embeds third-party content, the features that are switched off cannot be used from it.',
+    falsePositives:
+      'Not setting the header is common and is not a weakness, which is why this is informational. Browsers already ask the visitor before using the most sensitive features. Sentinel reads the final response of the HTTPS scan only, so a policy set on other pages, or by a different header, is not seen. Sentinel only checks that the header is present, not what it says.',
+    fixes: [
+      {
+        server: 'nginx',
+        snippet: `add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;`,
+      },
+      {
+        server: 'Apache',
+        snippet: `# Needs mod_headers.
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"`,
+      },
+      {
+        server: 'Caddy',
+        snippet: `header Permissions-Policy "camera=(), microphone=(), geolocation=()"`,
+      },
+    ],
+    references: [
+      {
+        title: 'MDN: Permissions-Policy',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy',
+      },
+    ],
+  },
+
+  'HTTP-018': {
+    why: 'Three headers let a site control how other sites interact with it. Cross-Origin-Opener-Policy decides whether a page that opens this one, or that this one opens, can keep a reference to it. Cross-Origin-Embedder-Policy can require that resources from other sites opt in before this page loads them. Cross-Origin-Resource-Policy lets a resource say which sites may load it. Setting the first two to same-origin and require-corp also unlocks some powerful browser features.',
+    falsePositives:
+      'These headers are opt-in hardening, and most sites work without them, which is why this is informational. Turning them on can break pop-ups, sign-in windows and embedded content from other sites, so a site should test before enabling them. A site that only serves public files may not want Cross-Origin-Resource-Policy at all. Sentinel reads the final HTTPS response only and checks that each header is present, not what it says.',
+    fixes: [
+      {
+        server: 'nginx',
+        snippet: `# Test first. These can break pop-ups and embedded content.
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+add_header Cross-Origin-Resource-Policy "same-origin" always;`,
+      },
+      {
+        server: 'Apache',
+        snippet: `# Needs mod_headers. Test first.
+Header always set Cross-Origin-Opener-Policy "same-origin"
+Header always set Cross-Origin-Resource-Policy "same-origin"`,
+      },
+      {
+        server: 'Caddy',
+        snippet: `# Test first.
+header Cross-Origin-Opener-Policy "same-origin"
+header Cross-Origin-Resource-Policy "same-origin"`,
+      },
+    ],
+    references: [
+      {
+        title: 'MDN: Cross-Origin-Opener-Policy',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy',
+      },
+      {
+        title: 'MDN: Cross-Origin-Embedder-Policy',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Embedder-Policy',
+      },
+    ],
+  },
+
+  'HTTP-019': {
+    why: 'CORS lets a server say which other sites may read its responses. The value null is the origin that sandboxed pages and data: or file: pages send, and any site can create such a page. A server that allows null can therefore let any site read the response. It matters most when the server also sends Access-Control-Allow-Credentials: true, because then the response may be one that belongs to a signed-in visitor.',
+    falsePositives:
+      'Some servers send null on purpose, for example for local development or an embedded widget. The response Sentinel sees is the one for a plain request without an Origin header, so a server that only answers with null when it is asked from a particular origin is not seen. A plain Access-Control-Allow-Origin: * is not reported, because browsers refuse it on requests with credentials and public content often serves it on purpose. Only the final HTTPS response is checked.',
+    fixes: [
+      {
+        server: 'nginx',
+        snippet: `# Answer only with exact origins that need access.
+map $http_origin $cors_origin {
+    default "";
+    "https://app.example.com" $http_origin;
+}
+add_header Access-Control-Allow-Origin $cors_origin always;
+add_header Vary Origin always;`,
+      },
+    ],
+    references: [
+      {
+        title: 'MDN: Access-Control-Allow-Origin',
+        url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin',
+      },
+      {
+        title: 'OWASP: CORS Security Cheat Sheet',
+        url: 'https://cheatsheetseries.owasp.org/cheatsheets/CORS_Security_Cheat_Sheet.html',
+      },
+    ],
+  },
 };

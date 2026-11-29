@@ -29,6 +29,8 @@ const HEADER_ALLOWLIST = new Set([
   'cross-origin-embedder-policy',
   'location',
   'alt-svc',
+  'access-control-allow-origin',
+  'access-control-allow-credentials',
 ]);
 
 function redactHeaders(

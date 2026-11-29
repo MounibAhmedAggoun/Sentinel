@@ -21,10 +21,18 @@ describe('headerRules', () => {
         RULE_IDS.HTTP_CONTENT_TYPE_OPTIONS_MISSING,
         RULE_IDS.HTTP_FRAME_PROTECTION_MISSING,
         RULE_IDS.HTTP_REFERRER_POLICY_MISSING,
+        RULE_IDS.HTTP_PERMISSIONS_POLICY_MISSING,
+        RULE_IDS.HTTP_CROSS_ORIGIN_ISOLATION_MISSING,
       ].sort(),
     );
+    const informational: string[] = [
+      RULE_IDS.HTTP_PERMISSIONS_POLICY_MISSING,
+      RULE_IDS.HTTP_CROSS_ORIGIN_ISOLATION_MISSING,
+    ];
     for (const finding of findings) {
-      expect(finding.severity).toBe('low');
+      expect(finding.severity).toBe(
+        informational.includes(finding.ruleId) ? 'informational' : 'low',
+      );
       expect(Object.keys(finding.evidence).length).toBeGreaterThan(0);
       expect(finding.remediation).not.toBe('');
     }

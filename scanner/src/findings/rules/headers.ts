@@ -252,5 +252,55 @@ export const headerRules: Rule = (scan) => {
     );
   }
 
+  if (!has('permissions-policy')) {
+    findings.push({
+      ...missingHeader(
+        RULE_IDS.HTTP_PERMISSIONS_POLICY_MISSING,
+        'Permissions-Policy',
+        hop.url,
+        'A Permissions-Policy lets a site switch off browser features it does not use, such as the camera or location, for its own pages and for frames it embeds.',
+        'Consider adding a Permissions-Policy that turns off the browser features this site does not need.',
+      ),
+      severity: 'informational',
+    });
+  }
+
+  // These three are opt-in hardening, so one informational finding lists what is missing.
+  const isolationHeaders = [
+    'Cross-Origin-Opener-Policy',
+    'Cross-Origin-Embedder-Policy',
+    'Cross-Origin-Resource-Policy',
+  ] as const;
+  const missingIsolation = isolationHeaders.filter((name) => !has(name.toLowerCase()));
+  if (missingIsolation.length > 0) {
+    findings.push({
+      ruleId: RULE_IDS.HTTP_CROSS_ORIGIN_ISOLATION_MISSING,
+      title: 'Cross-origin isolation headers not observed',
+      severity: 'informational',
+      description: `The response from ${hop.url} did not include ${missingIsolation.join(', ')}. These headers let a site control how other sites can open it, embed it or load its resources. Many sites do not need them.`,
+      evidence: { missing: missingIsolation, url: hop.url },
+      remediation:
+        'Consider whether this site should set these headers. They can break embeds and pop-ups, so test before enabling them.',
+    });
+  }
+
+  // "null" is the origin of sandboxed documents, and any site can create one.
+  // A plain "*" is not reported: browsers refuse it on credentialed requests,
+  // and public content often serves it on purpose.
+  const allowOrigin = headerValue(hop, 'access-control-allow-origin');
+  if (allowOrigin !== null && allowOrigin.trim().toLowerCase() === 'null') {
+    const allowCredentials =
+      headerValue(hop, 'access-control-allow-credentials')?.trim().toLowerCase() === 'true';
+    findings.push({
+      ruleId: RULE_IDS.HTTP_CORS_NULL_ORIGIN,
+      title: 'CORS observed allowing the origin "null"',
+      severity: 'low',
+      description: `The response from ${hop.url} sets Access-Control-Allow-Origin to null${allowCredentials ? ' and also allows credentials' : ''}. Sandboxed pages and data: or file: pages send the origin "null", and any site can create such a page, so this can let other sites read the response.`,
+      evidence: { allowOrigin, allowCredentials, url: hop.url },
+      remediation:
+        'Consider answering only with the exact origins that need access, and avoid the value null.',
+    });
+  }
+
   return findings;
 };

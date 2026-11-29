@@ -131,6 +131,28 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
     summary: 'The security.txt file has no Contact field, no usable Expires field, or has expired.',
   },
   {
+    id: 'HTTP-017',
+    area: 'http',
+    title: 'Security header not observed: Permissions-Policy',
+    severities: ['informational'],
+    summary: 'The response has no Permissions-Policy header.',
+  },
+  {
+    id: 'HTTP-018',
+    area: 'http',
+    title: 'Cross-origin isolation headers not observed',
+    severities: ['informational'],
+    summary:
+      'The response is missing one or more of Cross-Origin-Opener-Policy, Cross-Origin-Embedder-Policy and Cross-Origin-Resource-Policy.',
+  },
+  {
+    id: 'HTTP-019',
+    area: 'http',
+    title: 'CORS observed allowing the origin "null"',
+    severities: ['low'],
+    summary: 'The response has Access-Control-Allow-Origin set to null.',
+  },
+  {
     id: 'COOKIE-001',
     area: 'cookie',
     title: 'Cookie flag not observed: Secure',
