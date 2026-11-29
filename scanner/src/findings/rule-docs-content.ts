@@ -1595,4 +1595,63 @@ server {
       },
     ],
   },
+
+  'HTTP-022': {
+    why: 'A site is often reachable under two names, the bare domain (example.com) and the www name (www.example.com). Visitors and old links use both. If one of the two has no address in DNS, anyone who types or follows that form of the name gets an error instead of the site.',
+    falsePositives:
+      'Many sites use only one of the two names on purpose, so this is informational and not a problem on its own. Sentinel only adds or removes the www prefix on the registrable domain, so it does not look at other names such as mail.example.com. A name that exists only in a DNS server Sentinel cannot reach would also be reported. Sentinel checks whether the name has an address, not whether the DNS record is wrong in some other way.',
+    fixes: [
+      {
+        server: 'DNS',
+        snippet: `; Point the www name at the bare domain.
+www    IN    CNAME    example.com.`,
+      },
+    ],
+    references: [
+      {
+        title: 'MDN: Redirections in HTTP',
+        url: 'https://developer.mozilla.org/docs/Web/HTTP/Guides/Redirections',
+      },
+    ],
+  },
+
+  'HTTP-023': {
+    why: 'When both the bare domain and the www name answer with the full site and neither redirects to the other, the same content lives on two addresses. Links, cookies and search results can then be split between them. Redirecting one name to the other with a permanent redirect (301 or 308) gives the site a single address, and search engines treat a permanent redirect as a strong sign of which address is the main one.',
+    falsePositives:
+      'The two names can be two different sites on purpose, or one can be a test copy. Some sites serve both names deliberately and set a canonical link in the page instead, which Sentinel does not read. Sentinel makes one HTTPS request to the other name and looks at the final answer. A redirect that Sentinel cannot see, such as one made by script in the page, is not counted. It is informational, and Sentinel does not say which of the two names should be the main one.',
+    fixes: [
+      {
+        server: 'nginx',
+        snippet: `# Redirect the www name to the bare domain. Use the same certificate as the main server.
+server {
+    listen 443 ssl;
+    server_name www.example.com;
+    return 301 https://example.com$request_uri;
+}`,
+      },
+      {
+        server: 'Apache',
+        snippet: `<VirtualHost *:443>
+    ServerName www.example.com
+    Redirect permanent / https://example.com/
+</VirtualHost>`,
+      },
+      {
+        server: 'Caddy',
+        snippet: `www.example.com {
+    redir https://example.com{uri} permanent
+}`,
+      },
+    ],
+    references: [
+      {
+        title: 'MDN: Redirections in HTTP',
+        url: 'https://developer.mozilla.org/docs/Web/HTTP/Guides/Redirections',
+      },
+      {
+        title: 'Google Search Central: Redirects and Google Search',
+        url: 'https://developers.google.com/search/docs/advanced/crawling/301-redirects',
+      },
+    ],
+  },
 };

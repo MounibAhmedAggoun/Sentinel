@@ -7,6 +7,7 @@ import {
   DEFAULT_PORTS,
   evaluate,
   fetchHttp,
+  fetchCounterpart,
   fetchSecurityTxt,
   parsePorts,
   resolveDns,
@@ -243,6 +244,9 @@ program
         const securityTxt = await withDeadline(() =>
           fetchSecurityTxt(target, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
         );
+        const counterpart = await withDeadline(() =>
+          fetchCounterpart(target, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
+        );
         const tcp = await withDeadline(() =>
           scanPorts(target, {
             ports,
@@ -261,7 +265,7 @@ program
           }),
         );
 
-        const scan = { target, dns, http, httpPlain, securityTxt, tcp, tls };
+        const scan = { target, dns, http, httpPlain, securityTxt, counterpart, tcp, tls };
         // The scan always runs every check. --only and --skip choose what is reported.
         const findings = markExpectedPorts(
           filterFindings(evaluate(scan), ruleFilter),

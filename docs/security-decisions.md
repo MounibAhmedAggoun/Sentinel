@@ -510,3 +510,43 @@ A running log. Add an entry whenever a security-relevant choice is made.
   (`scanme.nmap.org`). No live site with a security.txt file was scanned. The
   body reader and the parser are tested with real local servers and the
   examples from the RFC.
+
+## HTTP behavior: Alt-Svc, redirect type and the apex and www pair (N-04)
+
+- **Decision:** Four informational rules were added. HTTP-020 reads the
+  `Alt-Svc` header of the final HTTPS response and reports when it does not
+  advertise HTTP/3. HTTP-021 reads the existing plain-HTTP check and reports
+  when the redirect to HTTPS on the same host uses 302, 303 or 307. HTTP-022
+  and HTTP-023 use a new request, described below.
+- **The extra request:** For a target that is a registrable domain or its
+  `www.` form, Sentinel makes one HTTPS request to the other name, with the
+  same address checks and redirect handling as every other request. The
+  other name is found with the same public-suffix list the DNS module uses.
+  IP addresses, single-label names and other names such as `mail.example.com`
+  have no counterpart and cause no request.
+- **What is stored:** The report keeps the other name, whether it resolves,
+  and its HTTP result, with the same header and cookie redaction as the main
+  result. This changes the report format, so `schemaVersion` went from `1.4`
+  to `1.5`.
+- **Rules:** HTTP-022 is reported when the other name has no address in DNS.
+  HTTP-023 is reported when the other name answers with a 2xx status and its
+  last URL stays on that name, so it does not redirect to the scanned name. A
+  failed request to the other name is listed under the scan errors and
+  produces no finding.
+- **Fragile point:** A name that does not exist in DNS is reported by core as
+  a blocked target with the reason "hostname did not resolve", the same error
+  code as a blocked address. Sentinel tells them apart by that reason text. A
+  test against the real resolver, using a reserved `.invalid` name, would
+  fail if the text changed.
+- **Known limit of the version bump:** The schema version is an exact match,
+  so a report saved with `1.0` to `1.4` no longer passes `sentinel validate`
+  on a build that writes `1.5`. Accepting several versions would be separate
+  work and has not been done.
+- **Known gaps:** HTTP/3 offered through a DNS HTTPS record is not seen.
+  HTTP-021 does not look at caching headers. The apex and www check does not
+  read canonical links or say which of the two names should be the main one.
+  The rules for HTTP-017 to HTTP-021 have tests on built scan results and a
+  real scan of `example.com` only, not tests that run a real server. The
+  branches for a blocked address and a timeout on the other name use stand-in
+  functions, because the request always uses HTTPS and a local test server
+  cannot present a trusted certificate. A real scan of

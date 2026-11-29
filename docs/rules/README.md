@@ -23,6 +23,8 @@
 | [HTTP-019](HTTP-019.md)     | low                        | CORS observed allowing the origin "null"                                |
 | [HTTP-020](HTTP-020.md)     | informational              | HTTP/3 not observed as advertised                                       |
 | [HTTP-021](HTTP-021.md)     | informational              | Temporary redirect from HTTP to HTTPS observed                          |
+| [HTTP-022](HTTP-022.md)     | informational              | Apex and www counterpart name not observed in DNS                       |
+| [HTTP-023](HTTP-023.md)     | informational              | Apex and www names observed answering separately                        |
 | [COOKIE-001](COOKIE-001.md) | low                        | Cookie flag not observed: Secure                                        |
 | [COOKIE-002](COOKIE-002.md) | low                        | Cookie flag not observed: HttpOnly                                      |
 | [COOKIE-003](COOKIE-003.md) | low                        | Cookie flag not observed: SameSite                                      |

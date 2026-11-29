@@ -53,5 +53,41 @@ export const behaviorRules: Rule = (scan) => {
     });
   }
 
+  // The other name of an apex and www pair, when the target has one.
+  const counterpart = scan.counterpart;
+  if (counterpart !== null) {
+    if (!counterpart.resolves) {
+      findings.push({
+        ruleId: RULE_IDS.HTTP_COUNTERPART_NOT_RESOLVED,
+        title: 'Apex and www counterpart name not observed in DNS',
+        severity: 'informational',
+        description: `${counterpart.hostname} has no address in DNS, while ${scan.target} was scanned. Visitors who type the other form of the name will not reach the site. Many sites use only one of the two names on purpose.`,
+        evidence: { hostname: counterpart.hostname },
+        remediation: `Consider adding a DNS record for ${counterpart.hostname} that redirects visitors to ${scan.target}, if visitors are likely to use that name.`,
+      });
+    } else if (counterpart.http !== null && counterpart.http.error === null) {
+      const last = counterpart.http.hops.at(-1);
+      if (
+        last !== undefined &&
+        last.status >= 200 &&
+        last.status < 300 &&
+        new URL(last.url).hostname.toLowerCase() === counterpart.hostname.toLowerCase()
+      ) {
+        findings.push({
+          ruleId: RULE_IDS.HTTP_COUNTERPART_NOT_REDIRECTED,
+          title: 'Apex and www names observed answering separately',
+          severity: 'informational',
+          description: `${counterpart.hostname} answered over HTTPS with status ${last.status} and did not redirect to ${scan.target}. The same content may be served on two names, which can split links, cookies and search results. It can also be two different sites on purpose.`,
+          evidence: {
+            hostname: counterpart.hostname,
+            finalUrl: last.url,
+            status: last.status,
+          },
+          remediation: `Consider redirecting one of the two names to the other with a permanent redirect, so the site has a single address.`,
+        });
+      }
+    }
+  }
+
   return findings;
 };

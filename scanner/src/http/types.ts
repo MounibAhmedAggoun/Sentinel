@@ -73,3 +73,16 @@ export interface SecurityTxtResult {
   truncated: boolean;
   error: HttpError | null;
 }
+
+/**
+ * The other name of an apex and www pair: "www." added to the scanned name, or
+ * removed from it. Null for IP addresses and for names that are neither.
+ */
+export interface CounterpartResult {
+  /** The other name that was checked. */
+  hostname: string;
+  /** False when that name did not resolve in DNS, so no request was made. */
+  resolves: boolean;
+  /** The HTTPS result for that name. Null when it did not resolve. */
+  http: HttpResult | null;
+}

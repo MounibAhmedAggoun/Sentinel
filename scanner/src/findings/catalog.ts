@@ -167,6 +167,21 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
     summary: 'The redirect from HTTP to HTTPS uses a temporary status code.',
   },
   {
+    id: 'HTTP-022',
+    area: 'http',
+    title: 'Apex and www counterpart name not observed in DNS',
+    severities: ['informational'],
+    summary: 'The other name of the apex and www pair has no address in DNS.',
+  },
+  {
+    id: 'HTTP-023',
+    area: 'http',
+    title: 'Apex and www names observed answering separately',
+    severities: ['informational'],
+    summary:
+      'The other name of the apex and www pair answers over HTTPS without redirecting to the scanned name.',
+  },
+  {
     id: 'COOKIE-001',
     area: 'cookie',
     title: 'Cookie flag not observed: Secure',

@@ -96,6 +96,10 @@ function collectErrors(scan: ScanResult): ReportError[] {
   if (scan.securityTxt.error !== null) {
     errors.push({ module: 'securityTxt', ...scan.securityTxt.error });
   }
+  const counterpartHttp = scan.counterpart?.http;
+  if (counterpartHttp !== null && counterpartHttp !== undefined && counterpartHttp.error !== null) {
+    errors.push({ module: 'counterpart', ...counterpartHttp.error });
+  }
   if (!scan.tcp.ok) errors.push({ module: 'tcp', ...scan.tcp.error });
   if (!scan.tls.ok) errors.push({ module: 'tls', ...scan.tls.error });
 
@@ -120,6 +124,13 @@ export function buildReport(input: BuildReportInput): Report {
     http: redactHttp(scan.http),
     httpPlain: redactHttp(scan.httpPlain),
     securityTxt: scan.securityTxt,
+    counterpart:
+      scan.counterpart === null
+        ? null
+        : {
+            ...scan.counterpart,
+            http: scan.counterpart.http === null ? null : redactHttp(scan.counterpart.http),
+          },
     tcp: scan.tcp,
     tls: scan.tls,
     findings,
