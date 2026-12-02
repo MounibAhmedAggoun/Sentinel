@@ -388,6 +388,30 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
       'The DMARC sp tag sets a weaker policy for subdomains than the p tag sets for the domain.',
   },
   {
+    id: 'DNS-012',
+    area: 'dns',
+    title: 'MTA-STS record not observed',
+    severities: ['informational'],
+    summary:
+      'The scanned name has MX records that name a mail server, but no MTA-STS record was seen at _mta-sts on that name.',
+  },
+  {
+    id: 'DNS-013',
+    area: 'dns',
+    title: 'TLS-RPT record not observed',
+    severities: ['informational'],
+    summary:
+      'The scanned name has MX records that name a mail server, but no TLS-RPT record was seen at _smtp._tls on that name.',
+  },
+  {
+    id: 'DNS-014',
+    area: 'dns',
+    title: 'MTA-STS or TLS-RPT record observed but malformed',
+    severities: ['low'],
+    summary:
+      'An MTA-STS record has no valid id, or a TLS-RPT record has no valid mailto: or https: rua address.',
+  },
+  {
     id: 'TCP-001',
     area: 'tcp',
     title: 'TCP port <port> observed open',

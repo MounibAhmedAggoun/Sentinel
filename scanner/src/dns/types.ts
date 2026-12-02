@@ -30,6 +30,18 @@ export interface DmarcRecord {
   policy: 'none' | 'quarantine' | 'reject' | null;
 }
 
+export interface MtaStsRecord {
+  raw: string;
+  /** The id value (1 to 32 letters or digits), or null if missing or invalid. */
+  id: string | null;
+}
+
+export interface TlsRptRecord {
+  raw: string;
+  /** The rua targets (mailto: or https:). Empty if missing or invalid. */
+  rua: string[];
+}
+
 export interface DnsResult {
   hostname: string;
   a: DnsLookup<string>;
@@ -43,4 +55,10 @@ export interface DnsResult {
   dmarcFoundAt: string | null;
   spf: SpfRecord | null;
   dmarc: DmarcRecord | null;
+  mtaStsTxt: DnsLookup<string>;
+  /** The record that starts with v=STSv1, or null if none. */
+  mtaSts: MtaStsRecord | null;
+  tlsRptTxt: DnsLookup<string>;
+  /** The record that starts with v=TLSRPTv1, or null if none. */
+  tlsRpt: TlsRptRecord | null;
 }

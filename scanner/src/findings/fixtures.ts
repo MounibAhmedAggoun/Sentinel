@@ -34,6 +34,10 @@ export function makeScan(overrides: Partial<ScanResult> = {}): ScanResult {
       dmarcFoundAt: 'example.com',
       spf: { raw: 'v=spf1 -all', all: '-all' },
       dmarc: { raw: 'v=DMARC1; p=reject; rua=mailto:dmarc@example.com', policy: 'reject' },
+      mtaStsTxt: { ok: true, records: [] },
+      mtaSts: null,
+      tlsRptTxt: { ok: true, records: [] },
+      tlsRpt: null,
     },
     http: {
       startUrl: 'https://example.com/',

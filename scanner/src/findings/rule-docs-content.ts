@@ -1654,4 +1654,66 @@ server {
       },
     ],
   },
+
+  'DNS-012': {
+    why: 'MTA-STS (RFC 8461) lets a domain tell sending mail servers to use TLS when they deliver mail to it, and which mail servers are valid. It has two parts: a TXT record at _mta-sts on the domain, and a policy file served over HTTPS at https://mta-sts.<domain>/.well-known/mta-sts.txt. Without it, a sending server may fall back to unencrypted delivery if a TLS connection fails, and it has no published list to check the receiving server against.',
+    falsePositives:
+      'It matters only for names that receive mail, and a domain can handle mail security in other ways, so this is informational. Sentinel judges it only when the MX lookup answered with at least one record that names a mail server. A null MX record (RFC 7505: one record with preference 0 and an empty exchange) means the domain accepts no mail, so such a name is not judged. It looks only at the TXT record on the scanned name itself and does not check a parent domain. A lookup that failed, for example a timeout, is never reported as not observed. Sentinel checks only the TXT record in this version, not the policy file.',
+    fixes: [
+      {
+        server: 'DNS zone',
+        snippet: `; The id is 1 to 32 letters or digits. Change it every time the policy file changes.
+_mta-sts.example.com.  IN  TXT  "v=STSv1; id=20261202000000Z"
+; The policy file must also be served at
+; https://mta-sts.example.com/.well-known/mta-sts.txt`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 8461: SMTP MTA Strict Transport Security (MTA-STS)',
+        url: 'https://www.rfc-editor.org/rfc/rfc8461',
+      },
+    ],
+  },
+
+  'DNS-013': {
+    why: 'TLS-RPT (RFC 8460) lets a domain ask sending mail servers to send it reports about problems with TLS when they deliver mail to it. It is a TXT record at _smtp._tls on the domain, with a version tag and a rua address that says where reports go (a mailto: or https: address). Without it, the domain owner may not learn that mail to the domain is failing to use TLS.',
+    falsePositives:
+      'It matters only for names that receive mail, so this is informational. Sentinel judges it only when the MX lookup answered with at least one record that names a mail server. A null MX record (RFC 7505: one record with preference 0 and an empty exchange) means the domain accepts no mail, so such a name is not judged. It looks only at the TXT record on the scanned name itself and does not check a parent domain. A lookup that failed, for example a timeout, is never reported as not observed. A domain can have a TLS-RPT record without MTA-STS, and the other way round.',
+    fixes: [
+      {
+        server: 'DNS zone',
+        snippet: `_smtp._tls.example.com.  IN  TXT  "v=TLSRPTv1; rua=mailto:tls-reports@example.com"`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 8460: SMTP TLS Reporting',
+        url: 'https://www.rfc-editor.org/rfc/rfc8460',
+      },
+    ],
+  },
+
+  'DNS-014': {
+    why: 'A record exists at _mta-sts or _smtp._tls, but it cannot be used as published. An MTA-STS record needs the version tag v=STSv1 and an id of 1 to 32 letters or digits. A TLS-RPT record needs the version tag v=TLSRPTv1 and a rua with at least one mailto: or https: address. A sending server may ignore a record that does not follow these rules, so the domain gets none of the protection or reports it expects.',
+    falsePositives:
+      'Sentinel reads only the TXT record text. It does not fetch the MTA-STS policy file, and it does not check that a rua address accepts reports. A name with no record at all is reported by DNS-012 or DNS-013 and not here. Sentinel treats the version tags as case-insensitive, and this has not been checked against the RFCs, so a record that differs only in letter case may be handled differently by a sending server. Only the scanned name itself is checked.',
+    fixes: [
+      {
+        server: 'DNS zone',
+        snippet: `_mta-sts.example.com.    IN  TXT  "v=STSv1; id=20261202000000Z"
+_smtp._tls.example.com.  IN  TXT  "v=TLSRPTv1; rua=mailto:tls-reports@example.com"`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 8461: SMTP MTA Strict Transport Security (MTA-STS)',
+        url: 'https://www.rfc-editor.org/rfc/rfc8461',
+      },
+      {
+        title: 'RFC 8460: SMTP TLS Reporting',
+        url: 'https://www.rfc-editor.org/rfc/rfc8460',
+      },
+    ],
+  },
 };

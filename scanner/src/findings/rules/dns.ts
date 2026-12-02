@@ -229,5 +229,88 @@ export const dnsRules: Rule = (scan) => {
     });
   }
 
+  // MTA-STS and TLS-RPT only matter for names that receive mail, so they are judged
+  // only when the MX lookup clearly answered with at least one record that names a
+  // mail server. A record with an empty exchange is a "null MX": the domain says it
+  // accepts no mail.
+  if (dns.mx.ok && dns.mx.records.some((r) => r.exchange.replace(/\.$/, '') !== '')) {
+    const mtaStsName = `_mta-sts.${dns.hostname}`;
+    const tlsRptName = `_smtp._tls.${dns.hostname}`;
+
+    if (clearlyAbsent(dns.mtaStsTxt)) {
+      findings.push({
+        ruleId: RULE_IDS.DNS_MTA_STS_NOT_OBSERVED,
+        title: 'MTA-STS record not observed',
+        severity: 'informational',
+        description: `${dns.hostname} has MX records, but no MTA-STS record was observed at ${mtaStsName}. MTA-STS lets a domain tell sending mail servers to require TLS when they deliver mail to it. It matters only for domains that receive mail.`,
+        evidence: { name: mtaStsName, present: false },
+        remediation: `If this domain receives mail, consider publishing an MTA-STS TXT record at ${mtaStsName} and serving a policy file at https://mta-sts.${dns.hostname}/.well-known/mta-sts.txt. Starting in testing mode lets you check delivery before enforcing.`,
+      });
+    }
+
+    if (clearlyAbsent(dns.tlsRptTxt)) {
+      findings.push({
+        ruleId: RULE_IDS.DNS_TLS_RPT_NOT_OBSERVED,
+        title: 'TLS-RPT record not observed',
+        severity: 'informational',
+        description: `${dns.hostname} has MX records, but no TLS-RPT record was observed at ${tlsRptName}. TLS-RPT asks sending mail servers to report TLS failures when they deliver mail to the domain. It matters only for domains that receive mail.`,
+        evidence: { name: tlsRptName, present: false },
+        remediation: `If this domain receives mail, consider publishing a TLS-RPT TXT record at ${tlsRptName}, such as "v=TLSRPTv1; rua=mailto:tls-reports@${dns.hostname}".`,
+      });
+    }
+
+    // A record that exists but cannot be used. A name with no record at all is
+    // covered by the two rules above, so it is not reported here.
+    const problems: { record: string; name: string; problem: string; raw: string[] }[] = [];
+
+    if (dns.mtaStsTxt.ok && dns.mtaStsTxt.records.length > 0) {
+      if (dns.mtaSts === null) {
+        problems.push({
+          record: 'MTA-STS',
+          name: mtaStsName,
+          problem: 'no record starting with v=STSv1',
+          raw: dns.mtaStsTxt.records.map((r) => r.slice(0, 200)),
+        });
+      } else if (dns.mtaSts.id === null) {
+        problems.push({
+          record: 'MTA-STS',
+          name: mtaStsName,
+          problem: 'no valid id (1 to 32 letters or digits)',
+          raw: [dns.mtaSts.raw.slice(0, 200)],
+        });
+      }
+    }
+
+    if (dns.tlsRptTxt.ok && dns.tlsRptTxt.records.length > 0) {
+      if (dns.tlsRpt === null) {
+        problems.push({
+          record: 'TLS-RPT',
+          name: tlsRptName,
+          problem: 'no record starting with v=TLSRPTv1',
+          raw: dns.tlsRptTxt.records.map((r) => r.slice(0, 200)),
+        });
+      } else if (dns.tlsRpt.rua.length === 0) {
+        problems.push({
+          record: 'TLS-RPT',
+          name: tlsRptName,
+          problem: 'no valid rua (a mailto: or https: address)',
+          raw: [dns.tlsRpt.raw.slice(0, 200)],
+        });
+      }
+    }
+
+    if (problems.length > 0) {
+      findings.push({
+        ruleId: RULE_IDS.DNS_MTA_STS_TLS_RPT_MALFORMED,
+        title: 'MTA-STS or TLS-RPT record observed but malformed',
+        severity: 'low',
+        description: `A record was observed for ${problems.map((p) => p.record).join(' and ')} on ${dns.hostname}, but it cannot be used as published: ${problems.map((p) => `${p.record} has ${p.problem}`).join('; ')}. Sending mail servers may ignore it.`,
+        evidence: { hostname: dns.hostname, problems },
+        remediation:
+          'Fix the record so it starts with the version tag (v=STSv1 or v=TLSRPTv1) and carries the required tag: id for MTA-STS, rua for TLS-RPT.',
+      });
+    }
+  }
+
   return findings;
 };

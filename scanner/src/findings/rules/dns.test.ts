@@ -263,3 +263,143 @@ describe('dnsRules: DMARC tags', () => {
     expect(ids(dmarc(`v=DMARC1; p=quarantine; sp=reject; ${RUA}`, 'quarantine'))).toEqual([]);
   });
 });
+
+describe('dnsRules: MTA-STS and TLS-RPT', () => {
+  const MX: DnsResult['mx'] = {
+    ok: true,
+    records: [{ exchange: 'mail.example.com', priority: 10 }],
+  };
+  const NONE: DnsResult['mtaStsTxt'] = { ok: true, records: [] };
+  const STS = 'v=STSv1; id=20261202000000Z';
+  const RPT = 'v=TLSRPTv1; rua=mailto:tls-reports@example.com';
+
+  const healthy: Partial<DnsResult> = {
+    mtaStsTxt: { ok: true, records: [STS] },
+    mtaSts: { raw: STS, id: '20261202000000Z' },
+    tlsRptTxt: { ok: true, records: [RPT] },
+    tlsRpt: { raw: RPT, rua: ['mailto:tls-reports@example.com'] },
+  };
+
+  const mail = (overrides: Partial<DnsResult>): ScanResult => withDns({ mx: MX, ...overrides });
+
+  it('does not judge a name that has no MX records', () => {
+    expect(ids(withDns({ mx: NODATA, mtaStsTxt: NODATA, tlsRptTxt: NODATA }))).toEqual([]);
+  });
+
+  it('does not judge when the MX lookup failed', () => {
+    expect(ids(withDns({ mx: TIMEOUT, mtaStsTxt: NONE, tlsRptTxt: NONE }))).toEqual([]);
+  });
+
+  it('does not judge a name with a null MX record (empty exchange)', () => {
+    const nullMx: DnsResult['mx'] = { ok: true, records: [{ exchange: '', priority: 0 }] };
+
+    expect(ids(withDns({ mx: nullMx, mtaStsTxt: NONE, tlsRptTxt: NONE }))).toEqual([]);
+  });
+
+  it('judges a name that has a real MX record next to a null one', () => {
+    const mixed: DnsResult['mx'] = {
+      ok: true,
+      records: [
+        { exchange: '', priority: 0 },
+        { exchange: 'mail.example.com', priority: 10 },
+      ],
+    };
+
+    expect(ids(withDns({ mx: mixed, mtaStsTxt: NONE, tlsRptTxt: NONE }))).toEqual([
+      RULE_IDS.DNS_MTA_STS_NOT_OBSERVED,
+      RULE_IDS.DNS_TLS_RPT_NOT_OBSERVED,
+    ]);
+  });
+
+  it('does not judge an IP address target', () => {
+    expect(
+      ids(withDns({ hostname: '127.0.0.1', mx: MX, mtaStsTxt: NONE, tlsRptTxt: NONE })),
+    ).toEqual([]);
+  });
+
+  it('reports both records as not observed when the name has MX records and neither exists', () => {
+    const findings = dnsRules(mail({ mtaStsTxt: NONE, tlsRptTxt: NONE }));
+
+    expect(findings.map((f) => f.ruleId)).toEqual([
+      RULE_IDS.DNS_MTA_STS_NOT_OBSERVED,
+      RULE_IDS.DNS_TLS_RPT_NOT_OBSERVED,
+    ]);
+    expect(findings[0]).toMatchObject({
+      severity: 'informational',
+      evidence: { name: '_mta-sts.example.com', present: false },
+    });
+    expect(findings[1]).toMatchObject({
+      severity: 'informational',
+      evidence: { name: '_smtp._tls.example.com', present: false },
+    });
+  });
+
+  it('treats a NODATA or NXDOMAIN answer as not observed', () => {
+    expect(ids(mail({ mtaStsTxt: NODATA, tlsRptTxt: NODATA }))).toEqual([
+      RULE_IDS.DNS_MTA_STS_NOT_OBSERVED,
+      RULE_IDS.DNS_TLS_RPT_NOT_OBSERVED,
+    ]);
+  });
+
+  it('does not report a record whose lookup failed with a timeout or SERVFAIL', () => {
+    expect(ids(mail({ mtaStsTxt: TIMEOUT, tlsRptTxt: SERVFAIL }))).toEqual([]);
+  });
+
+  it('produces nothing when both records are valid', () => {
+    expect(ids(mail(healthy))).toEqual([]);
+  });
+
+  it('reports an MTA-STS record without a valid id', () => {
+    const findings = dnsRules(
+      mail({
+        ...healthy,
+        mtaStsTxt: { ok: true, records: ['v=STSv1'] },
+        mtaSts: { raw: 'v=STSv1', id: null },
+      }),
+    );
+
+    expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.DNS_MTA_STS_TLS_RPT_MALFORMED]);
+    expect(findings[0]).toMatchObject({
+      severity: 'low',
+      evidence: { problems: [{ record: 'MTA-STS', name: '_mta-sts.example.com' }] },
+    });
+  });
+
+  it('reports a TLS-RPT record without a valid rua', () => {
+    const findings = dnsRules(
+      mail({
+        ...healthy,
+        tlsRptTxt: { ok: true, records: ['v=TLSRPTv1'] },
+        tlsRpt: { raw: 'v=TLSRPTv1', rua: [] },
+      }),
+    );
+
+    expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.DNS_MTA_STS_TLS_RPT_MALFORMED]);
+    expect(findings[0]).toMatchObject({
+      severity: 'low',
+      evidence: { problems: [{ record: 'TLS-RPT', name: '_smtp._tls.example.com' }] },
+    });
+  });
+
+  it('lists both problems in one finding', () => {
+    const findings = dnsRules(
+      mail({
+        mtaStsTxt: { ok: true, records: ['v=STSv1'] },
+        mtaSts: { raw: 'v=STSv1', id: null },
+        tlsRptTxt: { ok: true, records: ['v=TLSRPTv1'] },
+        tlsRpt: { raw: 'v=TLSRPTv1', rua: [] },
+      }),
+    );
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.evidence.problems).toHaveLength(2);
+  });
+
+  it('reports a malformed record, not a missing one, when a TXT record exists without the version tag', () => {
+    const findings = dnsRules(
+      mail({ ...healthy, mtaStsTxt: { ok: true, records: ['hello'] }, mtaSts: null }),
+    );
+
+    expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.DNS_MTA_STS_TLS_RPT_MALFORMED]);
+  });
+});

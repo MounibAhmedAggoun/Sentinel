@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.5';
+export const SCHEMA_VERSION = '1.6';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -28,6 +28,10 @@ const dns = z.object({
   dmarc: z
     .object({ raw: z.string(), policy: z.enum(['none', 'quarantine', 'reject']).nullable() })
     .nullable(),
+  mtaStsTxt: dnsLookup(z.string()),
+  mtaSts: z.object({ raw: z.string(), id: z.string().nullable() }).nullable(),
+  tlsRptTxt: dnsLookup(z.string()),
+  tlsRpt: z.object({ raw: z.string(), rua: z.array(z.string()) }).nullable(),
 });
 
 const httpHop = z.object({

@@ -1,7 +1,7 @@
 import { Resolver } from 'node:dns/promises';
 import { domainAncestors } from './domain.js';
 import { toDnsError } from './errors.js';
-import { parseDmarc, parseSpf } from './parsers.js';
+import { parseDmarc, parseMtaSts, parseSpf, parseTlsRpt } from './parsers.js';
 import type { CaaRecord, DnsLookup, DnsResult, MxRecord } from './types.js';
 
 export type DnsResolver = Pick<
@@ -87,7 +87,7 @@ export async function resolveDns(
   hostname: string,
   resolver: DnsResolver = new Resolver({ timeout: 3000, tries: 2 }),
 ): Promise<DnsResult> {
-  const [a, aaaa, mx, ns, txt, caaResult, dmarcResult] = await Promise.all([
+  const [a, aaaa, mx, ns, txt, caaResult, dmarcResult, mtaStsTxt, tlsRptTxt] = await Promise.all([
     attempt<string>(() => resolver.resolve4(hostname)),
     attempt<string>(() => resolver.resolve6(hostname)),
     attempt<MxRecord>(async () =>
@@ -100,6 +100,8 @@ export async function resolveDns(
     lookupTxt(resolver, hostname),
     resolveCaaWithFallback(resolver, hostname),
     resolveDmarcWithFallback(resolver, hostname),
+    lookupTxt(resolver, `_mta-sts.${hostname}`),
+    lookupTxt(resolver, `_smtp._tls.${hostname}`),
   ]);
 
   return {
@@ -115,5 +117,9 @@ export async function resolveDns(
     dmarcFoundAt: dmarcResult.foundAt,
     spf: txt.ok ? parseSpf(txt.records) : null,
     dmarc: dmarcResult.lookup.ok ? parseDmarc(dmarcResult.lookup.records) : null,
+    mtaStsTxt,
+    mtaSts: mtaStsTxt.ok ? parseMtaSts(mtaStsTxt.records) : null,
+    tlsRptTxt,
+    tlsRpt: tlsRptTxt.ok ? parseTlsRpt(tlsRptTxt.records) : null,
   };
 }

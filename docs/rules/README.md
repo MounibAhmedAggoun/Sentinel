@@ -53,5 +53,8 @@
 | [DNS-009](DNS-009.md)       | informational              | DMARC record observed without a reporting address                       |
 | [DNS-010](DNS-010.md)       | low                        | DMARC record observed with a partial pct                                |
 | [DNS-011](DNS-011.md)       | low                        | DMARC record observed with a weaker subdomain policy                    |
+| [DNS-012](DNS-012.md)       | informational              | MTA-STS record not observed                                             |
+| [DNS-013](DNS-013.md)       | informational              | TLS-RPT record not observed                                             |
+| [DNS-014](DNS-014.md)       | low                        | MTA-STS or TLS-RPT record observed but malformed                        |
 | [TCP-001](TCP-001.md)       | informational              | TCP port &lt;port&gt; observed open                                     |
 | [TCP-002](TCP-002.md)       | informational, low, medium | &lt;service&gt; port &lt;port&gt; observed open                         |

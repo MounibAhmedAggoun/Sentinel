@@ -549,4 +549,42 @@ A running log. Add an entry whenever a security-relevant choice is made.
   real scan of `example.com` only, not tests that run a real server. The
   branches for a blocked address and a timeout on the other name use stand-in
   functions, because the request always uses HTTPS and a local test server
-  cannot present a trusted certificate. A real scan of
+  cannot present a trusted certificate. A real scan of `example.com` showed
+  HTTP-023, because its `www` name answers 200 on its own name. HTTP-022 has
+  not been seen on a real site.
+
+## MTA-STS and TLS-RPT: DNS records only (N-05, part 1)
+
+- **Decision:** Three rules were added, using DNS only. DNS-012 reports an
+  MTA-STS record not observed (informational). DNS-013 reports a TLS-RPT
+  record not observed (informational). DNS-014 reports an MTA-STS or TLS-RPT
+  record that exists but is malformed (low).
+- **Lookups:** Two extra TXT lookups per scan, at `_mta-sts.<name>` and
+  `_smtp._tls.<name>`, on the scanned name itself. There is no fallback to a
+  parent domain. The final RFC 8460 uses `_smtp._tls`. An older draft used
+  `_smtp-tlsrpt`, which Sentinel does not look up.
+- **When the rules apply:** Only when the MX lookup answered with at least
+  one record that names a mail server. A lookup that failed, for example a
+  timeout, is never reported as "not observed". A null MX record (RFC 7505:
+  preference 0 and an empty exchange) means the domain accepts no mail, so
+  such a name is not judged. This was found by a real scan of `example.com`,
+  which publishes a null MX and was first reported by mistake.
+- **What counts as malformed:** An MTA-STS record needs `v=STSv1` and an `id`
+  of 1 to 32 letters or digits. A TLS-RPT record needs `v=TLSRPTv1` and a
+  `rua` with at least one `mailto:` or `https:` address. A name with no
+  record at all is reported by DNS-012 or DNS-013, not by DNS-014.
+- **What is stored:** The report keeps the raw TXT lookups and the parsed
+  records (`mtaStsTxt`, `mtaSts`, `tlsRptTxt`, `tlsRpt`). This changes the
+  report format, so `schemaVersion` went from `1.5` to `1.6`.
+- **Known limit of the version bump:** The schema version is an exact match,
+  so a report saved with `1.0` to `1.5` no longer passes `sentinel validate`
+  on a build that writes `1.6`.
+- **Known gaps:** The MTA-STS policy file is not fetched, so its mode, its
+  `max_age` and its `mx` list are not checked. That is a separate request
+  and has not been started. The parsers treat the version tags as
+  case-insensitive, and this has not been checked against the RFCs. A `rua`
+  address is not checked for accepting reports. The rules for names with a
+  real MX record have tests on built scan results only. No scan of an
+  allowed target with real MX records has been made. A name with no MX
+  (`scanme.nmap.org`) and a name with a null MX (`example.com`) were scanned
+  and were not judged, as intended.

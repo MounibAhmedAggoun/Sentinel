@@ -74,6 +74,11 @@ exports[`buildReport > matches a snapshot 1`] = `
       ],
     },
     "hostname": "example.com",
+    "mtaSts": null,
+    "mtaStsTxt": {
+      "ok": true,
+      "records": [],
+    },
     "mx": {
       "ok": true,
       "records": [],
@@ -87,6 +92,11 @@ exports[`buildReport > matches a snapshot 1`] = `
     "spf": {
       "all": "-all",
       "raw": "v=spf1 -all",
+    },
+    "tlsRpt": null,
+    "tlsRptTxt": {
+      "ok": true,
+      "records": [],
     },
     "txt": {
       "ok": true,
@@ -264,7 +274,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     ],
     "startUrl": "http://example.com/",
   },
-  "schemaVersion": "1.5",
+  "schemaVersion": "1.6",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,
