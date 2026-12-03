@@ -588,3 +588,39 @@ A running log. Add an entry whenever a security-relevant choice is made.
   allowed target with real MX records has been made. A name with no MX
   (`scanme.nmap.org`) and a name with a null MX (`example.com`) were scanned
   and were not judged, as intended.
+
+## Wildcard DNS probe (N-06)
+
+- **Decision:** One informational rule was added. DNS-015 is reported when a
+  random name under the scanned name gets an address in DNS, which means a
+  wildcard record appears to answer for names that were never published.
+- **The probe:** Two extra lookups per scan, A and AAAA, for
+  `sentinel-<12 random hex characters>.<scanned name>`. The name is new on
+  every scan. Nothing connects to the answer. IP address targets are not
+  judged.
+- **Failed lookups:** A timeout or SERVFAIL on the probe is never counted as
+  "no wildcard" and is never reported. Only an actual address produces the
+  finding. NODATA and NXDOMAIN both mean no wildcard.
+- **What is stored:** The report keeps the probe name and both lookup
+  results (`wildcard`). This changes the report format, so `schemaVersion`
+  went from `1.6` to `1.7`.
+- **Known limit of the version bump:** The schema version is an exact match,
+  so a report saved with `1.0` to `1.6` no longer passes `sentinel validate`
+  on a build that writes `1.7`.
+- **Known gaps:** Sentinel cannot tell whether the wildcard is on the scanned
+  name or on a parent domain. A resolver that rewrites failed lookups into an
+  address can make the probe resolve on a domain with no wildcard. Only A and
+  AAAA are probed, so a wildcard for other record types is not seen. The rule
+  has tests on built scan results and the probe has tests with a fake
+  resolver. A real scan of `example.com` gave NODATA for both lookups and no
+  finding. A domain that really has a wildcard has not been scanned.
+- **Left out of N-06, to fix after the roadmap:** Dangling CNAME is not
+  checked on the scanned name. The CLI calls `resolveTarget` from core first,
+  and a name with no address is rejected there as "hostname did not resolve"
+  before the DNS module runs, so a dangling CNAME on the scanned name can
+  never reach a rule. Changing that touches the SSRF protection in core. The
+  apex and www counterpart name could be checked, and that has not been done.
+  DNSSEC is not checked. The resolver in `node:dns` on the development
+  machine has no DS or DNSKEY lookups and no authenticated-data flag, so it
+  needs a DNS client library or hand-written DNS packets, and that choice has
+  not been made.

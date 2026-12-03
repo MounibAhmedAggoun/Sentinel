@@ -104,6 +104,23 @@ exports[`buildReport > matches a snapshot 1`] = `
         "v=spf1 -all",
       ],
     },
+    "wildcard": {
+      "a": {
+        "error": {
+          "code": "NXDOMAIN",
+          "message": "not found",
+        },
+        "ok": false,
+      },
+      "aaaa": {
+        "error": {
+          "code": "NXDOMAIN",
+          "message": "not found",
+        },
+        "ok": false,
+      },
+      "name": "sentinel-0123456789ab.example.com",
+    },
   },
   "durationMs": 2500,
   "errors": [],
@@ -274,7 +291,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     ],
     "startUrl": "http://example.com/",
   },
-  "schemaVersion": "1.6",
+  "schemaVersion": "1.7",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,

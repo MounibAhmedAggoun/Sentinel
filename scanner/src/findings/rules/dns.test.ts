@@ -403,3 +403,58 @@ describe('dnsRules: MTA-STS and TLS-RPT', () => {
     expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.DNS_MTA_STS_TLS_RPT_MALFORMED]);
   });
 });
+
+describe('dnsRules: wildcard DNS', () => {
+  const NAME = 'sentinel-0123456789ab.example.com';
+  const NXDOMAIN = { ok: false, error: { code: 'NXDOMAIN', message: 'not found' } } as const;
+  const ADDRESS: DnsResult['wildcard']['a'] = { ok: true, records: ['203.0.113.10'] };
+  const ADDRESS_V6: DnsResult['wildcard']['aaaa'] = { ok: true, records: ['2001:db8::10'] };
+
+  const probe = (
+    a: DnsResult['wildcard']['a'],
+    aaaa: DnsResult['wildcard']['aaaa'],
+    hostname = 'example.com',
+  ): ScanResult => withDns({ hostname, wildcard: { name: NAME, a, aaaa } });
+
+  it('produces nothing when the random name does not resolve', () => {
+    expect(ids(probe(NXDOMAIN, NXDOMAIN))).toEqual([]);
+    expect(ids(probe(NODATA, NODATA))).toEqual([]);
+  });
+
+  it('reports a wildcard when the random name gets an IPv4 address', () => {
+    const findings = dnsRules(probe(ADDRESS, NXDOMAIN));
+
+    expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.DNS_WILDCARD_OBSERVED]);
+    expect(findings[0]).toMatchObject({
+      severity: 'informational',
+      evidence: { hostname: 'example.com', probe: NAME, addresses: ['203.0.113.10'] },
+    });
+  });
+
+  it('reports a wildcard when only the IPv6 lookup answers', () => {
+    const findings = dnsRules(probe(NXDOMAIN, ADDRESS_V6));
+
+    expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.DNS_WILDCARD_OBSERVED]);
+    expect(findings[0]).toMatchObject({ evidence: { addresses: ['2001:db8::10'] } });
+  });
+
+  it('lists the addresses from both lookups', () => {
+    const findings = dnsRules(probe(ADDRESS, ADDRESS_V6));
+
+    expect(findings[0]).toMatchObject({
+      evidence: { addresses: ['203.0.113.10', '2001:db8::10'] },
+    });
+  });
+
+  it('still reports when one lookup answered and the other failed', () => {
+    expect(ids(probe(ADDRESS, TIMEOUT))).toEqual([RULE_IDS.DNS_WILDCARD_OBSERVED]);
+  });
+
+  it('does not report when the lookups failed with a timeout or SERVFAIL', () => {
+    expect(ids(probe(TIMEOUT, SERVFAIL))).toEqual([]);
+  });
+
+  it('does not judge an IP address target', () => {
+    expect(ids(probe(ADDRESS, ADDRESS_V6, '127.0.0.1'))).toEqual([]);
+  });
+});

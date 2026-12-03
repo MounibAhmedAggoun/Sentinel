@@ -312,5 +312,28 @@ export const dnsRules: Rule = (scan) => {
     }
   }
 
+  // A random name that nobody published should not resolve. If it gets an address,
+  // a wildcard record is answering for it. A failed lookup tells us nothing, so only
+  // an actual answer is reported.
+  const wildcardAddresses = [
+    ...(dns.wildcard.a.ok ? dns.wildcard.a.records : []),
+    ...(dns.wildcard.aaaa.ok ? dns.wildcard.aaaa.records : []),
+  ];
+  if (wildcardAddresses.length > 0) {
+    findings.push({
+      ruleId: RULE_IDS.DNS_WILDCARD_OBSERVED,
+      title: 'Wildcard DNS record observed',
+      severity: 'informational',
+      description: `A random name under ${dns.hostname} (${dns.wildcard.name}) got an address in DNS, so a wildcard record appears to answer for names that were never published. The wildcard may be on this name or on a parent domain.`,
+      evidence: {
+        hostname: dns.hostname,
+        probe: dns.wildcard.name,
+        addresses: wildcardAddresses.slice(0, 10),
+      },
+      remediation:
+        'If the wildcard is not intended, replace it with records for the names that exist. If it is intended, make sure every service that answers on it is meant to be reachable under any name.',
+    });
+  }
+
   return findings;
 };

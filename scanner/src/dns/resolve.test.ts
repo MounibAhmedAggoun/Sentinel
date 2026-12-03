@@ -180,4 +180,45 @@ describe('resolveDns', () => {
     expect(result.caa).toEqual({ ok: true, records: [] });
     expect(result.caaFoundAt).toBeNull();
   });
+
+  it('probes a random name under the scanned name for a wildcard', async () => {
+    const resolve4 = vi.fn(() => Promise.reject(codeError('ENOTFOUND')));
+    const resolver = fakeResolver({ resolve4 });
+
+    const first = await resolveDns('example.com', resolver);
+    const second = await resolveDns('example.com', resolver);
+
+    expect(first.wildcard.name).toMatch(/^sentinel-[0-9a-f]{12}\.example\.com$/);
+    expect(second.wildcard.name).not.toBe(first.wildcard.name);
+    expect(resolve4).toHaveBeenCalledWith(first.wildcard.name);
+    expect(first.wildcard.a).toMatchObject({ ok: false, error: { code: 'NXDOMAIN' } });
+    expect(first.wildcard.aaaa).toMatchObject({ ok: false, error: { code: 'NXDOMAIN' } });
+  });
+
+  it('keeps the wildcard answer apart from the answer for the scanned name', async () => {
+    const resolve4 = vi.fn((name: string) =>
+      name.startsWith('sentinel-')
+        ? Promise.resolve(['203.0.113.10'])
+        : Promise.reject(codeError('ENOTFOUND')),
+    );
+    const resolver = fakeResolver({ resolve4 });
+
+    const result = await resolveDns('example.com', resolver);
+
+    expect(result.a).toMatchObject({ ok: false, error: { code: 'NXDOMAIN' } });
+    expect(result.wildcard.a).toEqual({ ok: true, records: ['203.0.113.10'] });
+  });
+
+  it('records a failed probe lookup as an error', async () => {
+    const resolve6 = vi.fn((name: string) =>
+      name.startsWith('sentinel-')
+        ? Promise.reject(codeError('ETIMEOUT'))
+        : Promise.reject(codeError('ENOTFOUND')),
+    );
+    const resolver = fakeResolver({ resolve6 });
+
+    const result = await resolveDns('example.com', resolver);
+
+    expect(result.wildcard.aaaa).toMatchObject({ ok: false, error: { code: 'TIMEOUT' } });
+  });
 });

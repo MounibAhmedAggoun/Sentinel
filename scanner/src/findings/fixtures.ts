@@ -38,6 +38,11 @@ export function makeScan(overrides: Partial<ScanResult> = {}): ScanResult {
       mtaSts: null,
       tlsRptTxt: { ok: true, records: [] },
       tlsRpt: null,
+      wildcard: {
+        name: 'sentinel-0123456789ab.example.com',
+        a: { ok: false, error: { code: 'NXDOMAIN', message: 'not found' } },
+        aaaa: { ok: false, error: { code: 'NXDOMAIN', message: 'not found' } },
+      },
     },
     http: {
       startUrl: 'https://example.com/',

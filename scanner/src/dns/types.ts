@@ -42,6 +42,13 @@ export interface TlsRptRecord {
   rua: string[];
 }
 
+export interface WildcardProbe {
+  /** A random name under the scanned name that nobody should have published. */
+  name: string;
+  a: DnsLookup<string>;
+  aaaa: DnsLookup<string>;
+}
+
 export interface DnsResult {
   hostname: string;
   a: DnsLookup<string>;
@@ -61,4 +68,6 @@ export interface DnsResult {
   tlsRptTxt: DnsLookup<string>;
   /** The record that starts with v=TLSRPTv1, or null if none. */
   tlsRpt: TlsRptRecord | null;
+  /** Lookups for a random name under the scanned name, to detect a wildcard record. */
+  wildcard: WildcardProbe;
 }

@@ -1,8 +1,9 @@
+import { randomBytes } from 'node:crypto';
 import { Resolver } from 'node:dns/promises';
 import { domainAncestors } from './domain.js';
 import { toDnsError } from './errors.js';
 import { parseDmarc, parseMtaSts, parseSpf, parseTlsRpt } from './parsers.js';
-import type { CaaRecord, DnsLookup, DnsResult, MxRecord } from './types.js';
+import type { CaaRecord, DnsLookup, DnsResult, MxRecord, WildcardProbe } from './types.js';
 
 export type DnsResolver = Pick<
   Resolver,
@@ -83,26 +84,41 @@ async function resolveDmarcWithFallback(
   return { lookup: { ok: true, records: [] }, foundAt: null };
 }
 
+/**
+ * Looks up a random name under the scanned name. A name nobody published should
+ * not resolve, so an answer means a wildcard record is in play.
+ */
+async function probeWildcard(resolver: DnsResolver, hostname: string): Promise<WildcardProbe> {
+  const name = `sentinel-${randomBytes(6).toString('hex')}.${hostname}`;
+  const [a, aaaa] = await Promise.all([
+    attempt<string>(() => resolver.resolve4(name)),
+    attempt<string>(() => resolver.resolve6(name)),
+  ]);
+  return { name, a, aaaa };
+}
+
 export async function resolveDns(
   hostname: string,
   resolver: DnsResolver = new Resolver({ timeout: 3000, tries: 2 }),
 ): Promise<DnsResult> {
-  const [a, aaaa, mx, ns, txt, caaResult, dmarcResult, mtaStsTxt, tlsRptTxt] = await Promise.all([
-    attempt<string>(() => resolver.resolve4(hostname)),
-    attempt<string>(() => resolver.resolve6(hostname)),
-    attempt<MxRecord>(async () =>
-      (await resolver.resolveMx(hostname)).map(({ exchange, priority }) => ({
-        exchange,
-        priority,
-      })),
-    ),
-    attempt<string>(() => resolver.resolveNs(hostname)),
-    lookupTxt(resolver, hostname),
-    resolveCaaWithFallback(resolver, hostname),
-    resolveDmarcWithFallback(resolver, hostname),
-    lookupTxt(resolver, `_mta-sts.${hostname}`),
-    lookupTxt(resolver, `_smtp._tls.${hostname}`),
-  ]);
+  const [a, aaaa, mx, ns, txt, caaResult, dmarcResult, mtaStsTxt, tlsRptTxt, wildcard] =
+    await Promise.all([
+      attempt<string>(() => resolver.resolve4(hostname)),
+      attempt<string>(() => resolver.resolve6(hostname)),
+      attempt<MxRecord>(async () =>
+        (await resolver.resolveMx(hostname)).map(({ exchange, priority }) => ({
+          exchange,
+          priority,
+        })),
+      ),
+      attempt<string>(() => resolver.resolveNs(hostname)),
+      lookupTxt(resolver, hostname),
+      resolveCaaWithFallback(resolver, hostname),
+      resolveDmarcWithFallback(resolver, hostname),
+      lookupTxt(resolver, `_mta-sts.${hostname}`),
+      lookupTxt(resolver, `_smtp._tls.${hostname}`),
+      probeWildcard(resolver, hostname),
+    ]);
 
   return {
     hostname,
@@ -121,5 +137,6 @@ export async function resolveDns(
     mtaSts: mtaStsTxt.ok ? parseMtaSts(mtaStsTxt.records) : null,
     tlsRptTxt,
     tlsRpt: tlsRptTxt.ok ? parseTlsRpt(tlsRptTxt.records) : null,
+    wildcard,
   };
 }

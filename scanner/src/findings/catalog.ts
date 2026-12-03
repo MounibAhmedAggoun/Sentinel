@@ -412,6 +412,14 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
       'An MTA-STS record has no valid id, or a TLS-RPT record has no valid mailto: or https: rua address.',
   },
   {
+    id: 'DNS-015',
+    area: 'dns',
+    title: 'Wildcard DNS record observed',
+    severities: ['informational'],
+    summary:
+      'A random name under the scanned name got an address in DNS, so a wildcard record appears to answer for names that were never published.',
+  },
+  {
     id: 'TCP-001',
     area: 'tcp',
     title: 'TCP port <port> observed open',

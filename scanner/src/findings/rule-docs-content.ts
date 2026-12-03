@@ -1716,4 +1716,27 @@ _smtp._tls.example.com.  IN  TXT  "v=TLSRPTv1; rua=mailto:tls-reports@example.co
       },
     ],
   },
+
+  'DNS-015': {
+    why: 'A wildcard record is a DNS record whose name starts with "*". The name server uses it to answer for names that were never published (RFC 4592). Sentinel looks up one random made-up name under the scanned name. When that name gets an address, a wildcard is answering. A wildcard makes every typed name resolve, so a mistyped name, or a name made up by someone else, reaches whatever the wildcard points to. It also means that finding subdomains by checking which names resolve does not work on this domain.',
+    falsePositives:
+      'A wildcard is often intended, for example for sites that give each customer a subdomain, and it is not a weakness by itself, which is why this is informational. The wildcard may be on the scanned name or on a parent domain, and Sentinel cannot tell which. A resolver that rewrites failed lookups into an address, as some networks and DNS providers do, can also make a made-up name resolve, even when the domain has no wildcard. Sentinel checks only A and AAAA for one random name. A wildcard that exists for other record types only, such as TXT or MX, is not seen. A lookup that failed, for example a timeout, is never reported.',
+    fixes: [
+      {
+        server: 'DNS zone',
+        snippet: `; Replace the wildcard with records for the names that exist.
+; Remove this line:
+*.example.com.    IN  A  203.0.113.10
+; and add the names you use:
+www.example.com.  IN  A  203.0.113.10
+app.example.com.  IN  A  203.0.113.10`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 4592: The Role of Wildcards in the Domain Name System',
+        url: 'https://www.rfc-editor.org/rfc/rfc4592',
+      },
+    ],
+  },
 };
