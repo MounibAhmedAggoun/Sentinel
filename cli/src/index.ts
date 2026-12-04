@@ -36,6 +36,7 @@ import { logger } from './logger.js';
 import { countFailedModules } from './module-failures.js';
 import { parseFormat } from './output-format.js';
 import { filterFindings, markExpectedPorts, parseRuleList } from './rule-filter.js';
+import { applySuppressions, loadSuppressions, type Suppression } from './suppressions.js';
 import { parseTimeout } from './timeout.js';
 import { targetSchema } from './validate.js';
 import { validateReportFile } from './validate-report.js';
@@ -87,6 +88,10 @@ program
     'leave out findings that are already in this earlier JSON report, so only new ones are shown and counted',
   )
   .option(
+    '--suppressions <file>',
+    'JSON file of findings to leave out, each with a reason and an optional expiry date',
+  )
+  .option(
     '--max-duration <seconds>',
     'stop the scan if it runs longer than this (1 to 3600)',
     String(DEFAULT_MAX_DURATION_SECONDS),
@@ -111,6 +116,7 @@ program
         probeLegacyTls: boolean;
         ct: boolean;
         baseline?: string;
+        suppressions?: string;
         maxDuration: string;
         timeout?: string;
         concurrency?: string;
@@ -236,6 +242,18 @@ program
           baselineKeys = baseline.keys;
         }
 
+        // Read the suppressions before any request is sent, so a bad file stops the scan early.
+        let suppressionEntries: Suppression[] | null = null;
+        if (options.suppressions !== undefined) {
+          const loaded = await loadSuppressions(options.suppressions, knownRules);
+          if (!loaded.ok) {
+            logger.error({ reason: loaded.error }, 'invalid suppressions');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          suppressionEntries = loaded.entries;
+        }
+
         logger.info({ target }, 'scan requested');
 
         // One clock for the whole scan. A step that runs past it, or a step that
@@ -309,9 +327,27 @@ program
         // out of the printed output and the exit code. The JSON report keeps them,
         // so it can be used as the next baseline.
         const known = baselineKeys === null ? null : excludeKnown(allFindings, baselineKeys);
-        const findings = known === null ? allFindings : known.fresh;
+        const afterBaseline = known === null ? allFindings : known.fresh;
         if (known !== null) {
-          logger.info({ known: known.known, new: findings.length }, 'baseline applied');
+          logger.info({ known: known.known, new: afterBaseline.length }, 'baseline applied');
+        }
+
+        // With --suppressions, findings that an active entry covers are left out of the
+        // printed output and the exit code. The JSON report still holds them.
+        const hidden =
+          suppressionEntries === null ? null : applySuppressions(afterBaseline, suppressionEntries);
+        const findings = hidden === null ? afterBaseline : hidden.kept;
+        if (hidden !== null) {
+          logger.info({ suppressed: hidden.suppressed }, 'suppressions applied');
+          for (const entry of hidden.expired) {
+            logger.warn(
+              { rule: entry.rule, expires: entry.expires },
+              'suppression expired, it no longer hides anything',
+            );
+          }
+          for (const entry of hidden.unused) {
+            logger.warn({ rule: entry.rule }, 'suppression matched no finding in this scan');
+          }
         }
 
         const report = buildReport({
@@ -339,7 +375,7 @@ program
           }
         }
 
-        const shown = known === null ? report : { ...report, findings };
+        const shown = known === null && hidden === null ? report : { ...report, findings };
         if (outputFormat.format === 'markdown') {
           console.log(formatMarkdown(shown));
         } else if (outputFormat.format === 'html') {

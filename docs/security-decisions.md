@@ -718,5 +718,45 @@ A running log. Add an entry whenever a security-relevant choice is made.
   schema version stops working after every schema bump and has to be written
   again. The warning for a baseline from a different target has not been seen
   on a real run. A known finding cannot be given a reason or an expiry date.
-  That is the second part of N-10, suppressions, which has not been started.
+  That is covered by suppressions, the second part of N-10, described below.
   The README does not describe `--baseline` yet.
+
+## Suppressions: --suppressions (N-10, part 2)
+
+- **Decision:** `--suppressions <file>` reads a JSON file of findings to leave
+  out of the printed output and the exit code, each with a reason. The report
+  format did not change, so there is no schema bump. The JSON report written
+  with `--json` still holds every finding.
+- **File format:** `{"suppressions": [{"rule", "reason", "title"?,
+"expires"?}]}`. `rule` is a rule ID from the catalog. `reason` is required
+  and cannot be blank. `title`, when given, limits the entry to the finding
+  with exactly that title, for example one port. `expires` is a date like
+  `2027-01-31`.
+- **Strict reading:** Unknown keys, unknown rule IDs, a missing reason, a date
+  that does not exist and a file over 1 MB or 500 entries are all errors, so a
+  typo cannot silently hide a finding. The file is read before any request is
+  sent, and a bad file stops the scan with the usage exit code and a message.
+- **Expiry:** An entry applies through the whole `expires` day in UTC and
+  stops applying from the start of the next day, so the finding shows again.
+  The log names each expired entry. It also names each active entry that
+  matched no finding in the scan, so old entries do not pile up.
+- **Order:** `--only`, `--skip` and `--expected-ports` run first, then
+  `--baseline`, then suppressions.
+- **Seen on real scans (December 4, 2026):** A scan of `example.com` with a
+  file of four entries left out HTTP-001 and the port 443 finding, which was
+  matched by its exact title. It showed HTTP-002 again with a warning that its
+  entry had expired, and logged the TLS-012 entry as matching nothing. The
+  exit code was 1, because other low findings remained. A file with an
+  unknown rule ID stopped the scan before any request, with exit code 2.
+- **Tests:** Reading a file uses real files in a real temporary directory.
+  The matching and expiry tests use built findings and fixed dates, because
+  expiry cannot be tested against the real clock without waiting a day. The
+  last-day boundary was tested with fixed dates only.
+- **Known gaps, to fix after the roadmap:** The reason and the expiry are not
+  stored in the report, so a reader of the report cannot tell why a finding
+  was left out. A suppression cannot be limited to one target, so one file
+  used for several targets hides the rule on all of them. A rule and a title
+  must match exactly, so a title that changes wording in a later version stops
+  matching, and the log then shows the entry as unused. Using `--baseline` and
+  `--suppressions` together has not been run on a real scan. The README does
+  not describe `--suppressions` yet.
