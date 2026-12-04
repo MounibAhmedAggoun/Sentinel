@@ -12,6 +12,7 @@ function report(overrides: Partial<Report> = {}): Report {
     durationMs: 2000,
     findings: [],
     errors: [],
+    ct: null,
     ...overrides,
   } as Report;
 }
@@ -27,6 +28,59 @@ const finding = (
   description: 'd',
   evidence: { a: 1 },
   remediation: 'r',
+});
+
+type Ct = NonNullable<Report['ct']>;
+
+const ctResult = (overrides: Partial<Ct> = {}): Ct => ({
+  domain: 'example.com',
+  source: 'crt.sh',
+  names: ['*.example.com', 'dev.example.com', 'example.com'],
+  namesTruncated: false,
+  certificates: 2,
+  issuers: [{ name: 'Issuer A', certificates: 2 }],
+  error: null,
+  ...overrides,
+});
+
+describe('formatMarkdown: Certificate Transparency names', () => {
+  it('lists every name under its own heading, with counts and the source', () => {
+    const text = formatMarkdown(report({ ct: ctResult() }));
+
+    expect(text).toContain('## Hostnames in public Certificate Transparency logs');
+    expect(text).toContain(
+      '3 names at or under example\\.com, from 2 certificates, source crt\\.sh. Sentinel did not connect to any of them.',
+    );
+    expect(text).toContain('- \\*\\.example\\.com');
+    expect(text).toContain('- dev\\.example\\.com');
+  });
+
+  it('adds a plus to the count when the list was cut', () => {
+    expect(formatMarkdown(report({ ct: ctResult({ namesTruncated: true }) }))).toContain(
+      '3+ names at or under',
+    );
+  });
+
+  it('escapes Markdown and HTML and removes control characters in names', () => {
+    const text = formatMarkdown(
+      report({
+        ct: ctResult({ names: ['<b>x</b>.example.com', 'a\u001b[31mb.example.com'] }),
+      }),
+    );
+
+    expect(text).not.toContain('<b>');
+    expect(text).not.toContain('\u001b');
+  });
+
+  it('prints nothing when --ct was not used, failed, or found no names', () => {
+    const failed = ctResult({ names: [], error: { code: 'BAD_STATUS', message: 'status 502' } });
+
+    expect(formatMarkdown(report({ ct: null }))).not.toContain('Certificate Transparency');
+    expect(formatMarkdown(report({ ct: failed }))).not.toContain('Certificate Transparency');
+    expect(formatMarkdown(report({ ct: ctResult({ names: [] }) }))).not.toContain(
+      'Certificate Transparency',
+    );
+  });
 });
 
 describe('formatMarkdown', () => {

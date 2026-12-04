@@ -1,5 +1,6 @@
 import { behaviorRules } from './rules/behavior.js';
 import { cookieRules } from './rules/cookies.js';
+import { ctRules } from './rules/ct.js';
 import { disclosureRules } from './rules/disclosure.js';
 import { dnsRules } from './rules/dns.js';
 import { headerRules } from './rules/headers.js';
@@ -18,6 +19,7 @@ export const ALL_RULES: readonly Rule[] = [
   cookieRules,
   securityTxtRules,
   tlsRules,
+  ctRules,
   dnsRules,
   tcpRules,
 ];

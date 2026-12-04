@@ -8,6 +8,7 @@ import {
   evaluate,
   fetchHttp,
   fetchCounterpart,
+  fetchCt,
   fetchSecurityTxt,
   parsePorts,
   resolveDns,
@@ -76,6 +77,11 @@ program
     false,
   )
   .option(
+    '--ct',
+    'also list hostnames from public Certificate Transparency logs (sends the domain name to crt.sh)',
+    false,
+  )
+  .option(
     '--max-duration <seconds>',
     'stop the scan if it runs longer than this (1 to 3600)',
     String(DEFAULT_MAX_DURATION_SECONDS),
@@ -98,6 +104,7 @@ program
         skip?: string;
         allowPrivate: boolean;
         probeLegacyTls: boolean;
+        ct: boolean;
         maxDuration: string;
         timeout?: string;
         concurrency?: string;
@@ -247,6 +254,9 @@ program
         const counterpart = await withDeadline(() =>
           fetchCounterpart(target, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
         );
+        const ct = options.ct
+          ? await withDeadline(() => fetchCt(target, { allowPrivate, ...timeoutOption }))
+          : null;
         const tcp = await withDeadline(() =>
           scanPorts(target, {
             ports,
@@ -265,7 +275,7 @@ program
           }),
         );
 
-        const scan = { target, dns, http, httpPlain, securityTxt, counterpart, tcp, tls };
+        const scan = { target, dns, http, httpPlain, securityTxt, counterpart, ct, tcp, tls };
         // The scan always runs every check. --only and --skip choose what is reported.
         const findings = markExpectedPorts(
           filterFindings(evaluate(scan), ruleFilter),

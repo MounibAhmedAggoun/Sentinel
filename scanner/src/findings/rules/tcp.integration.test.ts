@@ -48,6 +48,7 @@ describe('tcpRules against a real local port, end to end', () => {
       httpPlain: {} as never,
       securityTxt: {} as never,
       counterpart: null,
+      ct: null,
       tcp: outcome,
       tls: { ok: false as const, error: { code: 'TIMEOUT' as const, message: 'n/a' } },
     };

@@ -624,3 +624,54 @@ A running log. Add an entry whenever a security-relevant choice is made.
   machine has no DS or DNSKEY lookups and no authenticated-data flag, so it
   needs a DNS client library or hand-written DNS packets, and that choice has
   not been made.
+
+## Certificate Transparency names from crt.sh (N-07)
+
+- **Decision:** One informational rule was added. TLS-012 lists hostnames
+  found in public Certificate Transparency logs for the registrable domain of
+  the target. It is off by default and runs only with `--ct`. The names also
+  appear in the terminal, Markdown and HTML outputs, and in full in the JSON
+  report. Sentinel never connects to the names it finds.
+- **Why opt-in:** This is the first check that sends data to a third party.
+  The registrable domain of the target is sent to crt.sh, and nothing is sent
+  to the target or to any name found. IP addresses and names with no
+  registrable domain cause no request.
+- **The request:** One HTTPS GET to
+  `https://crt.sh/?q=%.<domain>&output=json`, through the same request code as
+  the other checks, so net-guard checks crt.sh and every redirect hop. The body
+  is read up to 8 MB. The timeout is 30 seconds. That value is a guess and has
+  not been tuned.
+- **What is stored:** The distinct hostnames at or under the domain, sorted,
+  at most 1000, wildcards keeping their `*.` prefix. Anything that is not a
+  valid hostname is dropped, which removes email addresses and free text that
+  crt.sh also returns. The report also keeps the number of distinct
+  certificates, counted by issuer and serial number because crt.sh repeats the
+  same certificate in several rows, and up to 20 issuers. The certificates
+  themselves are not stored. This changes the report format, so
+  `schemaVersion` went from `1.7` to `1.8`.
+- **Failures:** A timeout, a non-200 status, a cut-off answer or an answer
+  that is not a JSON list goes to the scan errors list as module `ct`. It
+  never produces a finding.
+- **Known limit of the version bump:** The schema version is an exact match,
+  so a report saved with `1.0` to `1.7` no longer passes `sentinel validate`
+  on a build that writes `1.8`.
+- **What was seen on real answers (December 3, 2026):** crt.sh is unreliable.
+  A search for `example.com` took 60 seconds and ended in a 502. Searches for
+  `nmap.org` gave a 502 after about 29 seconds, a 200 after 18 seconds, and a
+  502 in under a second. One scan of `scanme.nmap.org` with `--ct` listed 5
+  names from 47 certificates and reported TLS-012. Another scan reported the
+  502 under the scan errors and produced no finding. The scanned name
+  `scanme.nmap.org` itself was not in the list, because a name appears only
+  when a certificate names it. The success path was seen on one real answer
+  only. All other tests use hand-written answers in the shape of the real one,
+  and no test in CI calls crt.sh.
+- **Known gaps, to fix after the roadmap:** The crt.sh JSON output is not a
+  documented or stable interface, so it can change without notice. There are
+  no retries, and a scan with `--ct` waits the full timeout when crt.sh is
+  down. When a request times out, the shared request code tries the next
+  address, and the error of the last address, `ENETUNREACH` on a machine with
+  no IPv6 route, hides the timeout in the report. A very large domain can give
+  an answer above 8 MB, which is reported as an error. Only crt.sh is used, no
+  other source of Certificate Transparency data. The JUnit and SARIF outputs
+  show only the finding, not the names, and the terminal output lists at most
+  50 names. The README does not describe `--ct` yet.

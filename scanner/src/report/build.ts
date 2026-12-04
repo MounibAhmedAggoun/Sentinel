@@ -100,6 +100,9 @@ function collectErrors(scan: ScanResult): ReportError[] {
   if (counterpartHttp !== null && counterpartHttp !== undefined && counterpartHttp.error !== null) {
     errors.push({ module: 'counterpart', ...counterpartHttp.error });
   }
+  if (scan.ct !== null && scan.ct.error !== null) {
+    errors.push({ module: 'ct', ...scan.ct.error });
+  }
   if (!scan.tcp.ok) errors.push({ module: 'tcp', ...scan.tcp.error });
   if (!scan.tls.ok) errors.push({ module: 'tls', ...scan.tls.error });
 
@@ -131,6 +134,7 @@ export function buildReport(input: BuildReportInput): Report {
             ...scan.counterpart,
             http: scan.counterpart.http === null ? null : redactHttp(scan.counterpart.http),
           },
+    ct: scan.ct,
     tcp: scan.tcp,
     tls: scan.tls,
     findings,

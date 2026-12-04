@@ -12,6 +12,7 @@ function report(overrides: Partial<Report> = {}): Report {
     durationMs: 2000,
     findings: [],
     errors: [],
+    ct: null,
     ...overrides,
   } as Report;
 }
@@ -27,6 +28,68 @@ const finding = (
   description: 'd',
   evidence: { a: 1 },
   remediation: 'r',
+});
+
+type Ct = NonNullable<Report['ct']>;
+
+const ctResult = (overrides: Partial<Ct> = {}): Ct => ({
+  domain: 'example.com',
+  source: 'crt.sh',
+  names: ['*.example.com', 'dev.example.com', 'example.com'],
+  namesTruncated: false,
+  certificates: 2,
+  issuers: [{ name: 'Issuer A', certificates: 2 }],
+  error: null,
+  ...overrides,
+});
+
+describe('formatTerminal: Certificate Transparency names', () => {
+  it('lists the names with counts and the source', () => {
+    const text = formatTerminal(report({ ct: ctResult() }));
+
+    expect(text).toContain(
+      'Hostnames in public Certificate Transparency logs for example.com (3 names, 2 certificates, source crt.sh):',
+    );
+    expect(text).toContain('  *.example.com');
+    expect(text).toContain('  dev.example.com');
+  });
+
+  it('adds a plus to the count when the list was cut', () => {
+    const text = formatTerminal(report({ ct: ctResult({ namesTruncated: true }) }));
+
+    expect(text).toContain('(3+ names,');
+  });
+
+  it('lists at most 50 names and says how many more there are', () => {
+    const names = Array.from(
+      { length: 60 },
+      (_, i) => `h${String(i).padStart(2, '0')}.example.com`,
+    );
+
+    const text = formatTerminal(report({ ct: ctResult({ names }) }));
+
+    expect(text).toContain('  h49.example.com');
+    expect(text).not.toContain('h50.example.com');
+    expect(text).toContain('... and 10 more (see the JSON report)');
+  });
+
+  it('strips control characters from names and the domain', () => {
+    const text = formatTerminal(
+      report({ ct: ctResult({ domain: 'ex\u001b[31m.com', names: ['a\u001b[31mb.example.com'] }) }),
+    );
+
+    expect(text).not.toContain('\u001b');
+  });
+
+  it('prints nothing when --ct was not used, failed, or found no names', () => {
+    const failed = ctResult({ names: [], error: { code: 'BAD_STATUS', message: 'status 502' } });
+
+    expect(formatTerminal(report({ ct: null }))).not.toContain('Certificate Transparency');
+    expect(formatTerminal(report({ ct: failed }))).not.toContain('Certificate Transparency');
+    expect(formatTerminal(report({ ct: ctResult({ names: [] }) }))).not.toContain(
+      'Certificate Transparency',
+    );
+  });
 });
 
 describe('formatTerminal', () => {

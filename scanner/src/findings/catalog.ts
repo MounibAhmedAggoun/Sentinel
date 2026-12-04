@@ -307,6 +307,14 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
       'The certificate was issued for longer than the maximum that applied on its issue date.',
   },
   {
+    id: 'TLS-012',
+    area: 'tls',
+    title: 'Hostnames observed in public Certificate Transparency logs',
+    severities: ['informational'],
+    summary:
+      'A crt.sh search, run only with --ct, found hostnames under the scanned domain in public certificates.',
+  },
+  {
     id: 'DNS-001',
     area: 'dns',
     title: 'SPF record not observed',

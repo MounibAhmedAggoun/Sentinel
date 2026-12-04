@@ -53,6 +53,17 @@ export function formatMarkdown(report: Report): string {
     lines.push(`**Remediation:** ${md(finding.remediation)}`, '');
   });
 
+  const ct = report.ct;
+  if (ct !== null && ct.error === null && ct.names.length > 0) {
+    lines.push('## Hostnames in public Certificate Transparency logs', '');
+    lines.push(
+      `${ct.names.length}${ct.namesTruncated ? '+' : ''} names at or under ${md(ct.domain)}, from ${ct.certificates} certificates, source ${md(ct.source)}. Sentinel did not connect to any of them.`,
+      '',
+    );
+    for (const name of ct.names) lines.push(`- ${md(name)}`);
+    lines.push('');
+  }
+
   if (report.errors.length > 0) {
     lines.push('## Checks that did not complete', '');
     for (const error of report.errors) {

@@ -1739,4 +1739,28 @@ app.example.com.  IN  A  203.0.113.10`,
       },
     ],
   },
+
+  'TLS-012': {
+    why: 'Certificate Transparency is a system of public, append-only logs of issued TLS certificates. Anyone can search them (RFC 6962, since obsoleted). Each certificate lists its hostnames, so the logs reveal which names a domain has had certificates for, including names that are not linked from the main site. Sentinel asks crt.sh, a public search of the logs, for names at or under the scanned domain. For the owner this shows what the world can already see. For a security researcher it is a list of names that may be worth a look, if the program they work under allows them in scope.',
+    falsePositives:
+      'A listed name may no longer exist, may point somewhere else now, or may belong to a different owner, so a name in the logs says nothing about whether a service is running. Certificates are kept in the logs after they expire. Sentinel keeps only names that are valid hostnames at or under the registrable domain, and drops email addresses and free text. It keeps at most 1000 names. crt.sh is a free service whose JSON answer is not documented as a stable interface, and it can be slow or fail. The list may be incomplete, and a failed lookup is shown as a scan error and not as a finding. Sentinel does not connect to any of the names.',
+    fixes: [
+      {
+        server: 'certbot',
+        snippet: `# A wildcard certificate lists "*.example.com" instead of each name.
+# It needs the DNS challenge. Check the certbot documentation for your DNS provider.
+sudo certbot certonly --manual --preferred-challenges dns -d '*.example.com'`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 6962: Certificate Transparency',
+        url: 'https://www.rfc-editor.org/rfc/rfc6962',
+      },
+      {
+        title: 'crt.sh',
+        url: 'https://crt.sh/',
+      },
+    ],
+  },
 };

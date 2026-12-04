@@ -12,6 +12,7 @@ function report(overrides: Partial<Report> = {}): Report {
     durationMs: 2000,
     findings: [],
     errors: [],
+    ct: null,
     ...overrides,
   } as Report;
 }
@@ -27,6 +28,60 @@ const finding = (
   description: 'd',
   evidence: { a: 1 },
   remediation: 'r',
+});
+
+type Ct = NonNullable<Report['ct']>;
+
+const ctResult = (overrides: Partial<Ct> = {}): Ct => ({
+  domain: 'example.com',
+  source: 'crt.sh',
+  names: ['*.example.com', 'dev.example.com', 'example.com'],
+  namesTruncated: false,
+  certificates: 2,
+  issuers: [{ name: 'Issuer A', certificates: 2 }],
+  error: null,
+  ...overrides,
+});
+
+describe('formatHtml: Certificate Transparency names', () => {
+  it('lists every name under its own heading, with counts and the source', () => {
+    const html = formatHtml(report({ ct: ctResult() }));
+
+    expect(html).toContain('<h2>Hostnames in public Certificate Transparency logs</h2>');
+    expect(html).toContain(
+      '3 names at or under example.com, from 2 certificates, source crt.sh. Sentinel did not connect to any of them.',
+    );
+    expect(html).toContain('<li>*.example.com</li>');
+    expect(html).toContain('<li>dev.example.com</li>');
+  });
+
+  it('adds a plus to the count when the list was cut', () => {
+    expect(formatHtml(report({ ct: ctResult({ namesTruncated: true }) }))).toContain(
+      '3+ names at or under',
+    );
+  });
+
+  it('escapes HTML and removes control characters in names', () => {
+    const html = formatHtml(
+      report({
+        ct: ctResult({ names: ['<b>x</b>.example.com', 'a\u001b[31mb.example.com'] }),
+      }),
+    );
+
+    expect(html).not.toContain('<b>x</b>');
+    expect(html).toContain('&lt;b&gt;x&lt;/b&gt;.example.com');
+    expect(html).not.toContain('\u001b');
+  });
+
+  it('prints nothing when --ct was not used, failed, or found no names', () => {
+    const failed = ctResult({ names: [], error: { code: 'BAD_STATUS', message: 'status 502' } });
+
+    expect(formatHtml(report({ ct: null }))).not.toContain('Certificate Transparency');
+    expect(formatHtml(report({ ct: failed }))).not.toContain('Certificate Transparency');
+    expect(formatHtml(report({ ct: ctResult({ names: [] }) }))).not.toContain(
+      'Certificate Transparency',
+    );
+  });
 });
 
 describe('formatHtml', () => {

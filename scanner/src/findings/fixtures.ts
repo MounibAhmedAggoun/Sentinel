@@ -123,6 +123,7 @@ export function makeScan(overrides: Partial<ScanResult> = {}): ScanResult {
         error: null,
       },
     },
+    ct: null,
     tcp: { ok: true, result: { ip: '93.184.216.34', ports: [] } },
     tls: {
       ok: true,

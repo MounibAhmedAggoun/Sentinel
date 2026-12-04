@@ -146,6 +146,17 @@ export function formatHtml(report: Report): string {
     );
   });
 
+  const ct = report.ct;
+  if (ct !== null && ct.error === null && ct.names.length > 0) {
+    parts.push(
+      '<h2>Hostnames in public Certificate Transparency logs</h2>',
+      `<p>${ct.names.length}${ct.namesTruncated ? '+' : ''} names at or under ${h(ct.domain)}, from ${ct.certificates} certificates, source ${h(ct.source)}. Sentinel did not connect to any of them.</p>`,
+      '<ul>',
+    );
+    for (const name of ct.names) parts.push(`<li>${h(name)}</li>`);
+    parts.push('</ul>');
+  }
+
   if (report.errors.length > 0) {
     parts.push('<h2>Checks that did not complete</h2>', '<ul>');
     for (const error of report.errors) {

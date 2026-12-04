@@ -1,4 +1,5 @@
 import type { Severity } from '@sentinel/core';
+import type { CtResult } from '../ct/types.js';
 import type { DnsResult } from '../dns/types.js';
 import type { CounterpartResult, HttpResult, SecurityTxtResult } from '../http/types.js';
 import type { TcpScanOutcome } from '../tcp/scan.js';
@@ -13,6 +14,8 @@ export interface ScanResult {
   securityTxt: SecurityTxtResult;
   /** The other name of an apex and www pair. Null when the target has none. */
   counterpart: CounterpartResult | null;
+  /** Hostnames seen in public Certificate Transparency logs. Null unless --ct was used. */
+  ct: CtResult | null;
   tcp: TcpScanOutcome;
   tls: TlsOutcome;
 }

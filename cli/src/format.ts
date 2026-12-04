@@ -2,6 +2,7 @@ import type { Report } from '@sentinel/scanner';
 
 const SEVERITIES = ['high', 'medium', 'low', 'informational'] as const;
 const MAX_TITLE = 80;
+const MAX_CT_NAMES = 50;
 
 /**
  * Removes control characters, including the ESC that starts terminal escape
@@ -53,6 +54,18 @@ export function formatTerminal(report: Report): string {
     lines.push(`${'-'.repeat(severityWidth)}  ${'-'.repeat(ruleWidth)}  ${'-'.repeat(MAX_TITLE)}`);
     for (const row of rows) {
       lines.push(`${pad(row.severity, severityWidth)}  ${pad(row.rule, ruleWidth)}  ${row.title}`);
+    }
+    lines.push('');
+  }
+
+  const ct = report.ct;
+  if (ct !== null && ct.error === null && ct.names.length > 0) {
+    lines.push(
+      `Hostnames in public Certificate Transparency logs for ${sanitize(ct.domain)} (${ct.names.length}${ct.namesTruncated ? '+' : ''} names, ${ct.certificates} certificates, source ${sanitize(ct.source)}):`,
+    );
+    for (const name of ct.names.slice(0, MAX_CT_NAMES)) lines.push(`  ${sanitize(name)}`);
+    if (ct.names.length > MAX_CT_NAMES) {
+      lines.push(`  ... and ${ct.names.length - MAX_CT_NAMES} more (see the JSON report)`);
     }
     lines.push('');
   }

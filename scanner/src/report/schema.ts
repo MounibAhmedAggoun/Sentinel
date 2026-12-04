@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.7';
+export const SCHEMA_VERSION = '1.8';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -150,6 +150,18 @@ const counterpart = z
   })
   .nullable();
 
+const ct = z
+  .object({
+    domain: z.string(),
+    source: z.literal('crt.sh'),
+    names: z.array(z.string()),
+    namesTruncated: z.boolean(),
+    certificates: z.number(),
+    issuers: z.array(z.object({ name: z.string(), certificates: z.number() })),
+    error: z.object({ code: z.string(), message: z.string() }).nullable(),
+  })
+  .nullable();
+
 const finding = z.object({
   ruleId: z.string(),
   title: z.string(),
@@ -171,6 +183,7 @@ export const reportSchema = z.object({
   httpPlain: httpResult,
   securityTxt,
   counterpart,
+  ct,
   tcp,
   tls,
   findings: z.array(finding),

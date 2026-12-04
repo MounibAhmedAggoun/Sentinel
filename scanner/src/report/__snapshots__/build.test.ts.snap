@@ -42,6 +42,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     },
     "resolves": true,
   },
+  "ct": null,
   "dns": {
     "a": {
       "ok": true,
@@ -291,7 +292,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     ],
     "startUrl": "http://example.com/",
   },
-  "schemaVersion": "1.7",
+  "schemaVersion": "1.8",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,

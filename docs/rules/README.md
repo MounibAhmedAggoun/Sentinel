@@ -42,6 +42,7 @@
 | [TLS-009](TLS-009.md)       | medium                     | Certificate observed with a weak signature algorithm                    |
 | [TLS-010](TLS-010.md)       | informational              | HTTP/2 not observed as offered                                          |
 | [TLS-011](TLS-011.md)       | informational              | Certificate validity period observed above the CA/Browser Forum maximum |
+| [TLS-012](TLS-012.md)       | informational              | Hostnames observed in public Certificate Transparency logs              |
 | [DNS-001](DNS-001.md)       | low                        | SPF record not observed                                                 |
 | [DNS-002](DNS-002.md)       | low                        | DMARC record not observed                                               |
 | [DNS-003](DNS-003.md)       | informational              | CAA record not observed                                                 |
