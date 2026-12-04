@@ -16,6 +16,7 @@ import {
   scanTls,
   writeReport,
 } from '@sentinel/scanner';
+import { excludeKnown, loadBaseline } from './baseline.js';
 import { parseConcurrency } from './concurrency.js';
 import {
   createDeadline,
@@ -82,6 +83,10 @@ program
     false,
   )
   .option(
+    '--baseline <file>',
+    'leave out findings that are already in this earlier JSON report, so only new ones are shown and counted',
+  )
+  .option(
     '--max-duration <seconds>',
     'stop the scan if it runs longer than this (1 to 3600)',
     String(DEFAULT_MAX_DURATION_SECONDS),
@@ -105,6 +110,7 @@ program
         allowPrivate: boolean;
         probeLegacyTls: boolean;
         ct: boolean;
+        baseline?: string;
         maxDuration: string;
         timeout?: string;
         concurrency?: string;
@@ -212,6 +218,24 @@ program
           concurrencyOption = { concurrency: concurrency.value };
         }
 
+        // Read the baseline before any request is sent, so a bad file stops the scan early.
+        let baselineKeys: Set<string> | null = null;
+        if (options.baseline !== undefined) {
+          const baseline = await loadBaseline(options.baseline);
+          if (!baseline.ok) {
+            logger.error({ reason: baseline.error }, 'invalid baseline');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          if (baseline.target.toLowerCase() !== target.toLowerCase()) {
+            logger.warn(
+              { baselineTarget: baseline.target, target },
+              'the baseline is from a scan of a different target',
+            );
+          }
+          baselineKeys = baseline.keys;
+        }
+
         logger.info({ target }, 'scan requested');
 
         // One clock for the whole scan. A step that runs past it, or a step that
@@ -277,14 +301,22 @@ program
 
         const scan = { target, dns, http, httpPlain, securityTxt, counterpart, ct, tcp, tls };
         // The scan always runs every check. --only and --skip choose what is reported.
-        const findings = markExpectedPorts(
+        const allFindings = markExpectedPorts(
           filterFindings(evaluate(scan), ruleFilter),
           expectedPorts,
         );
+        // With --baseline, findings that were already in the earlier report are left
+        // out of the printed output and the exit code. The JSON report keeps them,
+        // so it can be used as the next baseline.
+        const known = baselineKeys === null ? null : excludeKnown(allFindings, baselineKeys);
+        const findings = known === null ? allFindings : known.fresh;
+        if (known !== null) {
+          logger.info({ known: known.known, new: findings.length }, 'baseline applied');
+        }
 
         const report = buildReport({
           scan,
-          findings,
+          findings: allFindings,
           startedAt,
           finishedAt: new Date(),
           toolVersion: VERSION,
@@ -307,16 +339,17 @@ program
           }
         }
 
+        const shown = known === null ? report : { ...report, findings };
         if (outputFormat.format === 'markdown') {
-          console.log(formatMarkdown(report));
+          console.log(formatMarkdown(shown));
         } else if (outputFormat.format === 'html') {
-          console.log(formatHtml(report));
+          console.log(formatHtml(shown));
         } else if (outputFormat.format === 'junit') {
-          console.log(formatJunit(report, failOn.severity));
+          console.log(formatJunit(shown, failOn.severity));
         } else if (outputFormat.format === 'sarif') {
-          console.log(formatSarif(report));
+          console.log(formatSarif(shown));
         } else {
-          console.log(formatTerminal(report));
+          console.log(formatTerminal(shown));
         }
 
         process.exitCode = decideExitCode({

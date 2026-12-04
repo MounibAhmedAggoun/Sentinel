@@ -675,3 +675,48 @@ A running log. Add an entry whenever a security-relevant choice is made.
   other source of Certificate Transparency data. The JUnit and SARIF outputs
   show only the finding, not the names, and the terminal output lists at most
   50 names. The README does not describe `--ct` yet.
+
+## Baselines: --baseline (N-10, part 1)
+
+- **Decision:** `--baseline <file>` takes a report from an earlier scan,
+  written with `--json`, and leaves out of the printed output and the exit
+  code every finding that is already in it. A scan whose findings were all
+  known exits clean, so a pipeline fails only on new findings. No new file
+  format was made, and the report format did not change, so there is no
+  schema bump.
+- **How a finding is matched:** By rule ID, finding title and, when the
+  evidence lists cookies, the sorted cookie names. The title already holds the
+  port for TCP-001 and TCP-002. The description and the rest of the evidence
+  are left out on purpose, because they hold numbers that change between
+  scans, such as the days until a certificate expires.
+- **Order of work:** The baseline file is read and checked against the report
+  schema before any request is sent. An unreadable file, a file that is not a
+  report, or a report with a different schema version stops the scan with the
+  usage exit code and a message. A baseline from a different target only
+  logs a warning, because comparing two scans of related names can be wanted.
+- **What is kept:** `--only` and `--skip` and `--expected-ports` run before
+  the baseline. The JSON report written with `--json` still holds every
+  finding, known ones included, so it can be used as the next baseline. Only
+  the terminal, Markdown, HTML, JUnit and SARIF output and the exit code leave
+  out the known findings. The log shows how many were known and how many are
+  new.
+- **Checks that failed:** A check that did not complete still counts toward
+  the exit code as before. The baseline only affects findings.
+- **Seen on real scans (December 4, 2026):** A scan of `example.com` was
+  saved as a baseline. A second scan against it found 13 known and 0 new, and
+  exited 0. A missing baseline file stopped the scan before any request, with
+  exit code 2. A scan with port 80 added showed only the new TCP-001 finding.
+  The exit codes were read with `sh -c`, because `$status` printed nothing in
+  the shell used.
+- **Tests:** The key function and the known/new split use built findings. The
+  loading of a baseline uses real files in a real temporary directory and real
+  reports built from the clean fixture and the real rules.
+- **Known gaps, to fix after the roadmap:** Two findings with the same rule
+  and title but different evidence count as the same finding. For example,
+  when HTTP-018 lists different missing headers, a changed list is still known.
+  The schema version is an exact match, so a baseline saved with an older
+  schema version stops working after every schema bump and has to be written
+  again. The warning for a baseline from a different target has not been seen
+  on a real run. A known finding cannot be given a reason or an expiry date.
+  That is the second part of N-10, suppressions, which has not been started.
+  The README does not describe `--baseline` yet.
