@@ -845,3 +845,44 @@ A running log. Add an entry whenever a security-relevant choice is made.
   were listed and these three were not. The servers used are not stored in the
   report. Only plain DNS over UDP or TCP is used, with no DNS over HTTPS or
   TLS. The README does not describe `--dns-server` yet.
+
+## Config file: --config (N-11, part 3)
+
+- **Decision:** `--config <file>` reads scan options from a JSON file. The
+  report format did not change, so there is no schema bump.
+- **No automatic search:** The file is read only when it is named with
+  `--config`. Sentinel does not look for a config file in the current folder or
+  anywhere else, so a file inside a cloned repository can never change a scan
+  unless the person running it asks for that file.
+- **Keys:** The flag names in camelCase: `ports`, `expectedPorts`, `format`,
+  `failOn`, `only`, `skip`, `probeLegacyTls`, `ct`, `baseline`,
+  `suppressions`, `userAgent`, `maxRedirects`, `dnsServer`, `maxDuration`,
+  `timeout` and `concurrency`. Lists are written as one string, as for the
+  flag, switches as true or false and numbers as numbers.
+- **`--allow-private` is not allowed in the file.** It switches off the SSRF
+  protection, so only the command line can turn it on. A file that contains
+  it is rejected, like any unknown key.
+- **Strict reading:** Unknown keys, values of the wrong type and a file over 1
+  MB stop the scan before any request, with the usage exit code. The values
+  that pass are checked afterwards by the same code that checks the flags, so a
+  bad value in the file fails the same way a bad flag does.
+- **Order of precedence:** A value given on the command line always wins over
+  the file. Commander reports where each option value came from, and a config
+  value is used unless that source is the command line. The log names the keys
+  that the file set.
+- **Seen on real scans (December 9, 2026):** A scan of `instagram.com` with a
+  file holding five keys applied all five, and printed Markdown. The same scan
+  with `--format table` on the command line applied the other four and printed
+  the table. An unknown key, `allowPrivate` and a missing file each stopped the
+  scan with exit code 2 before any request.
+- **Tests:** Loading uses real files in a real temporary directory. The merge
+  is tested with a real Commander command parsing real arguments, including
+  a flag with two words in its name.
+- **Known gaps, to fix after the roadmap:** A path inside the file, for
+  `baseline` or `suppressions`, is not read relative to the config file. By the
+  code it is used as written, so it depends on the folder Sentinel runs in.
+  This was not tested. The target cannot be set in the file. There is no
+  environment variable for the file, and no way to list several files. The
+  config file is not stored in the report. The keys `maxDuration`, `timeout`,
+  `concurrency`, `failOn`, `only` and `skip` have tests on the merge only, not
+  a real scan. The README does not describe `--config` yet.

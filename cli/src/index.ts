@@ -19,6 +19,7 @@ import {
   writeReport,
 } from '@sentinel/scanner';
 import { excludeKnown, loadBaseline } from './baseline.js';
+import { applyConfig, loadConfig } from './config.js';
 import { parseConcurrency } from './concurrency.js';
 import {
   createDeadline,
@@ -63,6 +64,10 @@ program
     'ports that are meant to be open, e.g. 3306. Sensitive-port findings for them are reported as informational',
   )
   .option('--json <file>', 'also write the full report to this JSON file')
+  .option(
+    '--config <file>',
+    'read options from this JSON file. Flags given on the command line win over the file',
+  )
   .option(
     '--format <name>',
     'how to print the result: table, markdown, html, junit, or sarif',
@@ -119,7 +124,7 @@ program
   .action(
     async (
       rawTarget: string,
-      options: {
+      cliOptions: {
         ports?: string;
         expectedPorts?: string;
         json?: string;
@@ -138,9 +143,28 @@ program
         maxDuration: string;
         timeout?: string;
         concurrency?: string;
+        config?: string;
       },
+      command: Command,
     ) => {
+      let options = cliOptions;
       try {
+        // A config file applies only when it is named with --config. Flags given on
+        // the command line win over it.
+        if (cliOptions.config !== undefined) {
+          const loaded = await loadConfig(cliOptions.config);
+          if (!loaded.ok) {
+            logger.error({ reason: loaded.error }, 'invalid config');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          const merged = applyConfig(cliOptions, loaded.config, (name) =>
+            command.getOptionValueSource(name),
+          );
+          options = merged.options;
+          logger.info({ file: cliOptions.config, applied: merged.applied }, 'config applied');
+        }
+
         const parsed = targetSchema.safeParse(rawTarget);
         if (!parsed.success) {
           logger.error({ reason: parsed.error.issues[0]?.message }, 'invalid target');
