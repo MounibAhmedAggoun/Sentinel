@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import { resolveTarget, type ResolveResult } from '@sentinel/core';
 import {
   buildReport,
+  createResolver,
   RULE_CATALOG,
   DEFAULT_PORTS,
   evaluate,
@@ -10,6 +11,7 @@ import {
   fetchCounterpart,
   fetchCt,
   fetchSecurityTxt,
+  parseDnsServers,
   parsePorts,
   resolveDns,
   scanPorts,
@@ -101,6 +103,10 @@ program
     'follow at most this many redirects on each request to the target (1 to 10, default 5)',
   )
   .option(
+    '--dns-server <list>',
+    'use these DNS servers for the DNS checks, e.g. 1.1.1.1,8.8.8.8 (the other checks still look names up with the system resolver)',
+  )
+  .option(
     '--max-duration <seconds>',
     'stop the scan if it runs longer than this (1 to 3600)',
     String(DEFAULT_MAX_DURATION_SECONDS),
@@ -128,6 +134,7 @@ program
         suppressions?: string;
         userAgent?: string;
         maxRedirects?: string;
+        dnsServer?: string;
         maxDuration: string;
         timeout?: string;
         concurrency?: string;
@@ -274,6 +281,19 @@ program
           requestOptions = { ...requestOptions, maxRedirects: maxRedirects.count };
         }
 
+        // Without --dns-server, the DNS checks use the system's servers.
+        let dnsServers: string[] | undefined;
+        if (options.dnsServer !== undefined) {
+          const servers = parseDnsServers(options.dnsServer);
+          if (!servers.ok) {
+            logger.error({ reason: servers.error }, 'invalid dns server');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          dnsServers = servers.servers;
+          logger.info({ dnsServers }, 'using custom DNS servers for the DNS checks');
+        }
+
         // Read the suppressions before any request is sent, so a bad file stops the scan early.
         let suppressionEntries: Suppression[] | null = null;
         if (options.suppressions !== undefined) {
@@ -315,7 +335,7 @@ program
             ? Promise.resolve(result)
             : resolveTarget(host, opts);
 
-        const dns = await withDeadline(() => resolveDns(target));
+        const dns = await withDeadline(() => resolveDns(target, createResolver(dnsServers)));
         const http = await withDeadline(() =>
           fetchHttp(`https://${target}/`, {
             allowPrivate,

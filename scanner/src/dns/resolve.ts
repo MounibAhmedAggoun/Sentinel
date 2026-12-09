@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { Resolver } from 'node:dns/promises';
+import type { Resolver } from 'node:dns/promises';
 import { domainAncestors } from './domain.js';
 import { toDnsError } from './errors.js';
 import { parseDmarc, parseMtaSts, parseSpf, parseTlsRpt } from './parsers.js';
+import { createResolver } from './servers.js';
 import type { CaaRecord, DnsLookup, DnsResult, MxRecord, WildcardProbe } from './types.js';
 
 export type DnsResolver = Pick<
@@ -99,7 +100,7 @@ async function probeWildcard(resolver: DnsResolver, hostname: string): Promise<W
 
 export async function resolveDns(
   hostname: string,
-  resolver: DnsResolver = new Resolver({ timeout: 3000, tries: 2 }),
+  resolver: DnsResolver = createResolver(),
 ): Promise<DnsResult> {
   const [a, aaaa, mx, ns, txt, caaResult, dmarcResult, mtaStsTxt, tlsRptTxt, wildcard] =
     await Promise.all([

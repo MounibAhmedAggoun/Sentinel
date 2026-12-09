@@ -803,3 +803,45 @@ A running log. Add an entry whenever a security-relevant choice is made.
   One limit applies to every request, with no separate value per request. The
   header arriving at a real public site was not seen. The README does not
   describe the two flags yet.
+
+## DNS servers: --dns-server (N-11, part 2)
+
+- **Decision:** `--dns-server <list>` sets the DNS servers for the DNS module
+  only, the one that reads the A, AAAA, MX, NS, TXT and CAA records, the
+  DMARC, MTA-STS and TLS-RPT records and the wildcard probe. The report format
+  did not change, so there is no schema bump.
+- **What it does not change:** The name lookups that come before the HTTP, TLS
+  and TCP requests still go through net-guard and the system resolver, so the
+  SSRF protection works as before. This was seen on a real scan: with a server
+  that answers nothing, the DNS lookups timed out and every other check still
+  ran. The records the DNS module reports can therefore differ from the
+  address Sentinel connected to.
+- **Checks on the value:** A comma-separated list of at most four IP
+  addresses, each with an optional port, in the forms Node accepts. Node's own
+  parser decides what is valid. A name such as `dns.google` is rejected, and so
+  are empty entries. A bad value stops the scan before any request, with the
+  usage exit code. The default resolver settings, 3 seconds and 2 tries, are
+  now defined in one place and used with or without this flag.
+- **No safety check on the servers:** The servers are not checked against
+  net-guard, so a private or loopback address is accepted. The flag is given by
+  the person running the scan, and only DNS questions about the target are
+  sent to it. The servers are not checked for reachability before the scan.
+- **Seen on real scans (December 9, 2026):** A scan of `instagram.com` with
+  `1.1.1.1,8.8.8.8` logged the custom servers and reported DNS-012 and
+  DNS-013, as with the system servers. A name instead of an address stopped
+  with exit code 2. A scan with `192.0.2.1`, a documentation address that
+  answers nothing, listed seven DNS lookups as timed out. The other checks
+  still ran, and DNS-012 and DNS-013 were not reported, because a timeout is
+  never judged.
+- **Tests:** The list check and the resolver are tested with real values. A
+  real UDP DNS server started by the test, speaking real DNS packets on a real
+  socket, answers the questions that `resolveDns` sends, and the test checks
+  both what it was asked and what the scan read from its answers. This
+  includes the MTA-STS, TLS-RPT and wildcard probe names.
+- **Known gaps, to fix after the roadmap:** The failed lookups for MTA-STS,
+  TLS-RPT and the wildcard probe are not listed under the scan errors,
+  because the error list in `build.ts` covers only seven of the DNS lookups.
+  This was seen on the real scan with the silent server, where seven lookups
+  were listed and these three were not. The servers used are not stored in the
+  report. Only plain DNS over UDP or TCP is used, with no DNS over HTTPS or
+  TLS. The README does not describe `--dns-server` yet.
