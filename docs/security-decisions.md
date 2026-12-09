@@ -760,3 +760,46 @@ A running log. Add an entry whenever a security-relevant choice is made.
   matching, and the log then shows the entry as unused. Using `--baseline` and
   `--suppressions` together has not been run on a real scan. The README does
   not describe `--suppressions` yet.
+
+## Request options: --user-agent and --max-redirects (N-11, part 1)
+
+- **Decision:** `--user-agent <text>` replaces the User-Agent header on the
+  requests to the target. `--max-redirects <n>` sets how many redirects each
+  of those requests follows, from 1 to 10, with the existing default of 5. The
+  report format did not change, so there is no schema bump.
+- **Where they apply:** The HTTPS request, the plain HTTP request, the
+  security.txt request and the apex and www request, which all pass the same
+  options on through the same code. They do not apply to the Certificate
+  Transparency request, which keeps Sentinel's own user agent and its own
+  redirect limit because it is not a request to the target. They do not apply
+  to DNS, TCP or TLS.
+- **Checks on the values:** A user agent must be 1 to 200 printable ASCII
+  characters, so it cannot carry a line break or another control character
+  into a header. Zero is rejected for `--max-redirects`, because the request
+  code treats a limit of 0 as an error on the first redirect. That would make
+  the plain HTTP check fail on every site that redirects to HTTPS. A bad value
+  stops the scan before any request, with the usage exit code.
+- **Seen on real runs (December 9, 2026):** A test with a real local HTTP
+  server showed the given user agent arriving on every request of a redirect
+  chain, and Sentinel's own user agent arriving when none was given. The same
+  test showed a chain of three redirects followed with a limit of 3, and a
+  limit of 2 stopping with a too-many-redirects error after three requests.
+  A scan of `instagram.com`, listed as in scope on Meta's published scope page,
+  ran with both flags set. The read of Meta's rules on automated scanning was
+  done by the owner of this project. The pages retrieved here did not cover
+  those rules, so they are not confirmed here. A value of 0 for
+  `--max-redirects` and a user agent with a line break both stopped with exit
+  code 2. On the same scan, DNS-012 and DNS-013 were reported on a real name
+  that has MX records.
+- **Tests:** The value checks call the real functions with real strings. The
+  user agent and the redirect limit are tested against a real local server.
+  The security.txt and apex and www requests cannot be tested that way,
+  because they always use HTTPS and a local server has no trusted
+  certificate.
+- **Known gaps, to fix after the roadmap:** A custom user agent removes the
+  text that tells the owner of a site that Sentinel made the request, so
+  nothing in the request says it is a scan unless the user adds that to the
+  text. The user agent and the redirect limit are not stored in the report.
+  One limit applies to every request, with no separate value per request. The
+  header arriving at a real public site was not seen. The README does not
+  describe the two flags yet.

@@ -7,10 +7,16 @@ export interface FetchOptions {
   allowPrivate?: boolean;
   timeoutMs?: number;
   maxRedirects?: number;
+  /** Sent as the User-Agent header. Defaults to Sentinel's own. */
+  userAgent?: string;
   /** Injectable for tests. Defaults to net-guard's resolveTarget. */
   resolve?: (host: string, options: { allowPrivate: boolean }) => Promise<ResolveResult>;
   /** Injectable for tests. Defaults to a real HTTP request. */
-  send?: (url: URL, ip: string, options: { timeoutMs: number }) => Promise<RawResponse>;
+  send?: (
+    url: URL,
+    ip: string,
+    options: { timeoutMs: number; userAgent?: string },
+  ) => Promise<RawResponse>;
 }
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
@@ -24,6 +30,7 @@ export async function fetchHttp(startUrl: string, options: FetchOptions = {}): P
     allowPrivate = false,
     timeoutMs = 10_000,
     maxRedirects = 5,
+    userAgent,
     resolve = resolveTarget,
     send = requestOnce,
   } = options;
@@ -61,7 +68,10 @@ export async function fetchHttp(startUrl: string, options: FetchOptions = {}): P
     let lastError: unknown;
     for (const ip of target.ips) {
       try {
-        response = await send(current, ip, { timeoutMs });
+        response = await send(current, ip, {
+          timeoutMs,
+          ...(userAgent === undefined ? {} : { userAgent }),
+        });
         break;
       } catch (err) {
         lastError = err;

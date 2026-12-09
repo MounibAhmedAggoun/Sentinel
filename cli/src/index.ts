@@ -37,6 +37,7 @@ import { countFailedModules } from './module-failures.js';
 import { parseFormat } from './output-format.js';
 import { filterFindings, markExpectedPorts, parseRuleList } from './rule-filter.js';
 import { applySuppressions, loadSuppressions, type Suppression } from './suppressions.js';
+import { parseMaxRedirects, parseUserAgent } from './request-options.js';
 import { parseTimeout } from './timeout.js';
 import { targetSchema } from './validate.js';
 import { validateReportFile } from './validate-report.js';
@@ -92,6 +93,14 @@ program
     'JSON file of findings to leave out, each with a reason and an optional expiry date',
   )
   .option(
+    '--user-agent <text>',
+    'send this User-Agent header on requests to the target, instead of the Sentinel default',
+  )
+  .option(
+    '--max-redirects <n>',
+    'follow at most this many redirects on each request to the target (1 to 10, default 5)',
+  )
+  .option(
     '--max-duration <seconds>',
     'stop the scan if it runs longer than this (1 to 3600)',
     String(DEFAULT_MAX_DURATION_SECONDS),
@@ -117,6 +126,8 @@ program
         ct: boolean;
         baseline?: string;
         suppressions?: string;
+        userAgent?: string;
+        maxRedirects?: string;
         maxDuration: string;
         timeout?: string;
         concurrency?: string;
@@ -242,6 +253,27 @@ program
           baselineKeys = baseline.keys;
         }
 
+        // Without these flags, each request keeps its own defaults.
+        let requestOptions: { userAgent?: string; maxRedirects?: number } = {};
+        if (options.userAgent !== undefined) {
+          const userAgent = parseUserAgent(options.userAgent);
+          if (!userAgent.ok) {
+            logger.error({ reason: userAgent.error }, 'invalid user agent');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          requestOptions = { ...requestOptions, userAgent: userAgent.value };
+        }
+        if (options.maxRedirects !== undefined) {
+          const maxRedirects = parseMaxRedirects(options.maxRedirects);
+          if (!maxRedirects.ok) {
+            logger.error({ reason: maxRedirects.error }, 'invalid max redirects');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          requestOptions = { ...requestOptions, maxRedirects: maxRedirects.count };
+        }
+
         // Read the suppressions before any request is sent, so a bad file stops the scan early.
         let suppressionEntries: Suppression[] | null = null;
         if (options.suppressions !== undefined) {
@@ -285,16 +317,36 @@ program
 
         const dns = await withDeadline(() => resolveDns(target));
         const http = await withDeadline(() =>
-          fetchHttp(`https://${target}/`, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
+          fetchHttp(`https://${target}/`, {
+            allowPrivate,
+            resolve: resolveOnce,
+            ...timeoutOption,
+            ...requestOptions,
+          }),
         );
         const httpPlain = await withDeadline(() =>
-          fetchHttp(`http://${target}/`, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
+          fetchHttp(`http://${target}/`, {
+            allowPrivate,
+            resolve: resolveOnce,
+            ...timeoutOption,
+            ...requestOptions,
+          }),
         );
         const securityTxt = await withDeadline(() =>
-          fetchSecurityTxt(target, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
+          fetchSecurityTxt(target, {
+            allowPrivate,
+            resolve: resolveOnce,
+            ...timeoutOption,
+            ...requestOptions,
+          }),
         );
         const counterpart = await withDeadline(() =>
-          fetchCounterpart(target, { allowPrivate, resolve: resolveOnce, ...timeoutOption }),
+          fetchCounterpart(target, {
+            allowPrivate,
+            resolve: resolveOnce,
+            ...timeoutOption,
+            ...requestOptions,
+          }),
         );
         const ct = options.ct
           ? await withDeadline(() => fetchCt(target, { allowPrivate, ...timeoutOption }))

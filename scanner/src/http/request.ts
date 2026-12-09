@@ -48,7 +48,7 @@ function toHttpError(err: unknown): HttpRequestError {
 export function requestOnce(
   url: URL,
   ip: string,
-  options: { timeoutMs: number; maxBodyBytes?: number },
+  options: { timeoutMs: number; maxBodyBytes?: number; userAgent?: string },
 ): Promise<RawResponse> {
   return new Promise((resolve, reject) => {
     let timer: NodeJS.Timeout | undefined;
@@ -80,7 +80,8 @@ export function requestOnce(
           lookup: pinnedLookup,
           agent: false,
           headers: {
-            'user-agent': `Sentinel/${SCANNER_VERSION} (authorized security scanner)`,
+            'user-agent':
+              options.userAgent ?? `Sentinel/${SCANNER_VERSION} (authorized security scanner)`,
             accept: '*/*',
             connection: 'close',
           },
