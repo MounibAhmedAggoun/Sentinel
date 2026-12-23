@@ -256,6 +256,9 @@ by the Husky pre-commit hook.
 - [`docs/threat-model.md`](docs/threat-model.md): threat model (in progress)
 - [`docs/report.schema.json`](docs/report.schema.json): the report format
 - [`docs/rules/`](docs/rules/README.md): one page per rule, with false positives, fix snippets and references
+- [`SECURITY.md`](SECURITY.md): vulnerability reporting policy
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md): community standards
+- [`CHANGELOG.md`](CHANGELOG.md): release history
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to contribute
 
 ## License
