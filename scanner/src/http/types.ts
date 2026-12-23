@@ -86,3 +86,16 @@ export interface CounterpartResult {
   /** The HTTPS result for that name. Null when it did not resolve. */
   http: HttpResult | null;
 }
+
+export type MtaStsPolicyMode = 'testing' | 'enforce' | 'none';
+
+export interface MtaStsPolicyResult {
+  url: string;
+  finalUrl: string | null;
+  status: number | null;
+  observed: boolean;
+  mode: MtaStsPolicyMode | null;
+  maxAge: number | null;
+  mx: string[];
+  error: HttpError | null;
+}

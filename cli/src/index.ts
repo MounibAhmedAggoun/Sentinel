@@ -11,6 +11,7 @@ import {
   fetchCounterpart,
   fetchCt,
   fetchSecurityTxt,
+  fetchMtaStsPolicy,
   parseDnsServers,
   parsePorts,
   resolveDns,
@@ -405,6 +406,17 @@ program
           }),
         );
         logger.debug({ module: 'securityTxt' }, 'finished scan module');
+        const mtaStsPolicy =
+          dns.mtaSts !== null && !target.includes(':')
+            ? await withDeadline(() =>
+                fetchMtaStsPolicy(target, {
+                  allowPrivate,
+                  resolve: resolveOnce,
+                  ...timeoutOption,
+                  ...requestOptions,
+                }),
+              )
+            : null;
         logger.debug({ module: 'counterpart' }, 'starting scan module');
         const counterpart = await withDeadline(() =>
           fetchCounterpart(target, {
@@ -441,7 +453,18 @@ program
         );
         logger.debug({ module: 'tls' }, 'finished scan module');
 
-        const scan = { target, dns, http, httpPlain, securityTxt, counterpart, ct, tcp, tls };
+        const scan = {
+          target,
+          dns,
+          http,
+          httpPlain,
+          securityTxt,
+          mtaStsPolicy,
+          counterpart,
+          ct,
+          tcp,
+          tls,
+        };
         // The scan always runs every check. --only and --skip choose what is reported.
         const allFindings = markExpectedPorts(
           filterFindings(evaluate(scan), ruleFilter),

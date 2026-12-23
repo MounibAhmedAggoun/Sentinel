@@ -96,6 +96,7 @@ export function makeScan(overrides: Partial<ScanResult> = {}): ScanResult {
       truncated: false,
       error: null,
     },
+    mtaStsPolicy: null,
     counterpart: {
       hostname: 'www.example.com',
       resolves: true,

@@ -58,5 +58,7 @@
 | [DNS-013](DNS-013.md)       | informational              | TLS-RPT record not observed                                             |
 | [DNS-014](DNS-014.md)       | low                        | MTA-STS or TLS-RPT record observed but malformed                        |
 | [DNS-015](DNS-015.md)       | informational              | Wildcard DNS record observed                                            |
+| [DNS-016](DNS-016.md)       | informational              | MTA-STS policy file not observed                                        |
+| [DNS-017](DNS-017.md)       | low                        | MTA-STS policy file malformed                                           |
 | [TCP-001](TCP-001.md)       | informational              | TCP port &lt;port&gt; observed open                                     |
 | [TCP-002](TCP-002.md)       | informational, low, medium | &lt;service&gt; port &lt;port&gt; observed open                         |

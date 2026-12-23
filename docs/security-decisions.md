@@ -128,6 +128,15 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Decision:** MTA-STS `STSv1` and TLS-RPT `TLSRPTv1` version tags are matched
   exactly and case-sensitively, following RFC 8461 and RFC 8460 ABNF.
 
+## Phase 7 MTA-STS policy files
+
+- **Decision:** When a usable MTA-STS TXT record is observed, Sentinel requests
+  `https://mta-sts.<domain>/.well-known/mta-sts.txt`, reads at most 64 KB,
+  and records mode, maximum age and MX patterns in report schema 1.9.
+- **Limits:** Policy fetch and parser behavior has unit coverage; a live,
+  healthy MTA-STS policy host was not available for a real end-to-end check
+  in this change.
+
 ## Template
 
 - **Date:**

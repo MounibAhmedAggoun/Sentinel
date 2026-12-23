@@ -112,6 +112,9 @@ function collectErrors(scan: ScanResult): ReportError[] {
   if (scan.securityTxt.error !== null) {
     errors.push({ module: 'securityTxt', ...scan.securityTxt.error });
   }
+  if (scan.mtaStsPolicy?.error !== null && scan.mtaStsPolicy?.error !== undefined) {
+    errors.push({ module: 'mtaStsPolicy', ...scan.mtaStsPolicy.error });
+  }
   const counterpartHttp = scan.counterpart?.http;
   if (counterpartHttp !== null && counterpartHttp !== undefined && counterpartHttp.error !== null) {
     errors.push({ module: 'counterpart', ...counterpartHttp.error });
@@ -143,6 +146,7 @@ export function buildReport(input: BuildReportInput): Report {
     http: redactHttp(scan.http),
     httpPlain: redactHttp(scan.httpPlain),
     securityTxt: scan.securityTxt,
+    mtaStsPolicy: scan.mtaStsPolicy,
     counterpart:
       scan.counterpart === null
         ? null

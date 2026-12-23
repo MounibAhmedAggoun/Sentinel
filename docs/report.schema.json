@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.8"
+      "const": "1.9"
     },
     "tool": {
       "type": "object",
@@ -985,6 +985,72 @@
       ],
       "additionalProperties": false
     },
+    "mtaStsPolicy": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "finalUrl": {
+              "type": ["string", "null"]
+            },
+            "status": {
+              "type": ["number", "null"]
+            },
+            "observed": {
+              "type": "boolean"
+            },
+            "mode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": ["testing", "enforce", "none"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxAge": {
+              "type": ["number", "null"]
+            },
+            "mx": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["url", "finalUrl", "status", "observed", "mode", "maxAge", "mx", "error"],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "counterpart": {
       "anyOf": [
         {
@@ -1561,6 +1627,7 @@
     "http",
     "httpPlain",
     "securityTxt",
+    "mtaStsPolicy",
     "counterpart",
     "ct",
     "tcp",

@@ -292,7 +292,8 @@ exports[`buildReport > matches a snapshot 1`] = `
     ],
     "startUrl": "http://example.com/",
   },
-  "schemaVersion": "1.8",
+  "mtaStsPolicy": null,
+  "schemaVersion": "1.9",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,

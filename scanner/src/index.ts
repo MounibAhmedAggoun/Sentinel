@@ -5,6 +5,11 @@ export type * from './dns/types.js';
 export { fetchHttp, type FetchOptions } from './http/fetch.js';
 export { parseCookies } from './http/cookies.js';
 export { fetchSecurityTxt, parseSecurityTxt, SECURITY_TXT_PATH } from './http/security-txt.js';
+export {
+  fetchMtaStsPolicy,
+  parseMtaStsPolicy,
+  MTA_STS_POLICY_PATH,
+} from './http/mta-sts-policy.js';
 export { counterpartName, fetchCounterpart } from './http/counterpart.js';
 export { fetchCt, CT_URL, type CtFetchOptions } from './ct/fetch.js';
 export { parseCrtSh, MAX_NAMES } from './ct/parse.js';

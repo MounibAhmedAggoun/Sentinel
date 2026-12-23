@@ -1740,6 +1740,50 @@ app.example.com.  IN  A  203.0.113.10`,
     ],
   },
 
+  'DNS-016': {
+    why: 'MTA-STS uses an HTTPS policy file at mta-sts.<domain>/.well-known/mta-sts.txt as the second half of policy discovery. A DNS TXT record alone is not sufficient for a sending server to apply the published policy.',
+    falsePositives:
+      'The policy host or file may be temporarily unavailable, and Sentinel reports an HTTP/request failure or an unsuccessful response separately from a missing policy. The check is limited to the policy file and may not be applicable for a name that does not receive mail.',
+    fixes: [
+      {
+        server: 'HTTPS',
+        snippet: `# Serve text/plain at:
+# https://mta-sts.example.com/.well-known/mta-sts.txt
+version: STSv1
+mode: testing
+mx: mail.example.com
+max_age: 604800`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 8461: SMTP MTA-STS',
+        url: 'https://www.rfc-editor.org/rfc/rfc8461',
+      },
+    ],
+  },
+
+  'DNS-017': {
+    why: 'An MTA-STS policy must contain a supported version, mode, maximum age and the required MX patterns. Missing or invalid fields can make sending servers ignore or reject the policy.',
+    falsePositives:
+      'Policy syntax and site configuration can change; a policy in mode none has no MX entries by design. Sentinel should be compared with the RFC and the policy host after an observed result.',
+    fixes: [
+      {
+        server: 'MTA-STS policy',
+        snippet: `version: STSv1
+mode: enforce
+mx: mail.example.com
+max_age: 604800`,
+      },
+    ],
+    references: [
+      {
+        title: 'RFC 8461: SMTP MTA-STS',
+        url: 'https://www.rfc-editor.org/rfc/rfc8461',
+      },
+    ],
+  },
+
   'TLS-012': {
     why: 'Certificate Transparency is a system of public, append-only logs of issued TLS certificates. Anyone can search them (RFC 6962, since obsoleted). Each certificate lists its hostnames, so the logs reveal which names a domain has had certificates for, including names that are not linked from the main site. Sentinel asks crt.sh, a public search of the logs, for names at or under the scanned domain. For the owner this shows what the world can already see. For a security researcher it is a list of names that may be worth a look, if the program they work under allows them in scope.',
     falsePositives:

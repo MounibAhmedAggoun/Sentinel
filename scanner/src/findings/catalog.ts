@@ -428,6 +428,22 @@ export const RULE_CATALOG: readonly CatalogEntry[] = [
       'A random name under the scanned name got an address in DNS, so a wildcard record appears to answer for names that were never published.',
   },
   {
+    id: 'DNS-016',
+    area: 'dns',
+    title: 'MTA-STS policy file not observed',
+    severities: ['informational'],
+    summary:
+      'A usable MTA-STS TXT record was seen, but the HTTPS policy file was not served successfully.',
+  },
+  {
+    id: 'DNS-017',
+    area: 'dns',
+    title: 'MTA-STS policy file malformed',
+    severities: ['low'],
+    summary:
+      'The MTA-STS policy file was served but required fields or values were missing or invalid.',
+  },
+  {
     id: 'TCP-001',
     area: 'tcp',
     title: 'TCP port <port> observed open',

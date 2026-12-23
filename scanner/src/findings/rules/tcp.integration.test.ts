@@ -47,6 +47,7 @@ describe('tcpRules against a real local port, end to end', () => {
       http: {} as never,
       httpPlain: {} as never,
       securityTxt: {} as never,
+      mtaStsPolicy: null,
       counterpart: null,
       ct: null,
       tcp: outcome,

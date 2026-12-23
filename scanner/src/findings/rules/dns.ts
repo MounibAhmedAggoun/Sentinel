@@ -310,6 +310,34 @@ export const dnsRules: Rule = (scan) => {
           'Fix the record so it starts with the version tag (v=STSv1 or v=TLSRPTv1) and carries the required tag: id for MTA-STS, rua for TLS-RPT.',
       });
     }
+
+    const policy = scan.mtaStsPolicy;
+    if (dns.mtaSts !== null && policy !== null) {
+      if (!policy.observed || policy.error !== null) {
+        findings.push({
+          ruleId: RULE_IDS.DNS_MTA_STS_POLICY_NOT_OBSERVED,
+          title: 'MTA-STS policy file not observed',
+          severity: 'informational',
+          description: `An MTA-STS TXT record was observed for ${dns.hostname}, but the HTTPS policy file was not served successfully.`,
+          evidence: { url: policy.url, status: policy.status, error: policy.error },
+          remediation: `Serve a text/plain MTA-STS policy at ${policy.url}.`,
+        });
+      } else if (
+        policy.mode === null ||
+        policy.maxAge === null ||
+        (policy.mode !== 'none' && policy.mx.length === 0)
+      ) {
+        findings.push({
+          ruleId: RULE_IDS.DNS_MTA_STS_POLICY_MALFORMED,
+          title: 'MTA-STS policy file malformed',
+          severity: 'low',
+          description: `The MTA-STS policy file for ${dns.hostname} was served but required fields or values were missing or invalid.`,
+          evidence: { url: policy.url, mode: policy.mode, maxAge: policy.maxAge, mx: policy.mx },
+          remediation:
+            'Publish a policy with version: STSv1, a valid mode, max_age and mx entries where required.',
+        });
+      }
+    }
   }
 
   // A random name that nobody published should not resolve. If it gets an address,

@@ -1,7 +1,12 @@
 import type { Severity } from '@sentinel/core';
 import type { CtResult } from '../ct/types.js';
 import type { DnsResult } from '../dns/types.js';
-import type { CounterpartResult, HttpResult, SecurityTxtResult } from '../http/types.js';
+import type {
+  CounterpartResult,
+  HttpResult,
+  MtaStsPolicyResult,
+  SecurityTxtResult,
+} from '../http/types.js';
 import type { TcpScanOutcome } from '../tcp/scan.js';
 import type { TlsOutcome } from '../tls/types.js';
 
@@ -12,6 +17,8 @@ export interface ScanResult {
   http: HttpResult;
   httpPlain: HttpResult;
   securityTxt: SecurityTxtResult;
+  /** MTA-STS policy file. Null for IP targets or when no usable MTA-STS TXT record is observed. */
+  mtaStsPolicy: MtaStsPolicyResult | null;
   /** The other name of an apex and www pair. Null when the target has none. */
   counterpart: CounterpartResult | null;
   /** Hostnames seen in public Certificate Transparency logs. Null unless --ct was used. */
