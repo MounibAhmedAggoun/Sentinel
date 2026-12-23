@@ -75,6 +75,7 @@ exports[`buildReport > matches a snapshot 1`] = `
         "v=DMARC1; p=reject; rua=mailto:dmarc@example.com",
       ],
     },
+    "dnssec": null,
     "hostname": "example.com",
     "mtaSts": null,
     "mtaStsTxt": {
@@ -298,7 +299,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     "dnsServers": [],
     "userAgent": null,
   },
-  "schemaVersion": "1.12",
+  "schemaVersion": "1.13",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,

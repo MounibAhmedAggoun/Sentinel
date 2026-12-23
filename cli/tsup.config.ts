@@ -11,4 +11,5 @@ export default defineConfig({
   // The workspace packages are private and cannot be installed from npm,
   // so their code is bundled into the CLI. Third-party packages stay external.
   noExternal: ['@sentinel/core', '@sentinel/scanner'],
+  external: ['dns-packet'],
 });

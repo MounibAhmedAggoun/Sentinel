@@ -170,6 +170,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Limits:** This uses the process/system resolver rather than Sentinel's
   optional `--dns-server` list, and DNSSEC remains undecided.
 
+## Phase 7 DNSSEC observation
+
+- **Decision:** Sentinel uses `dns-packet` for UDP DS and DNSKEY observations.
+  The report records returned records and resolver AD status, but this is not
+  chain validation or a claim that DNSSEC is correctly deployed.
+- **Limits:** DNSSEC cryptographic chain validation, RRSIG/NSEC processing and
+  DNS-over-TCP fallback are not implemented.
+
 ## Template
 
 - **Date:**

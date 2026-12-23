@@ -6,7 +6,11 @@
   "main": "src/index.ts",
   "dependencies": {
     "@sentinel/core": "*",
+    "dns-packet": "^5.6.1",
     "tldts": "^7.4.19",
     "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/dns-packet": "^5.6.5"
   }
 }

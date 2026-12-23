@@ -1,15 +1,17 @@
 import { randomBytes } from 'node:crypto';
 import type { Resolver } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import { domainAncestors } from './domain.js';
 import { toDnsError } from './errors.js';
 import { parseDmarc, parseMtaSts, parseSpf, parseTlsRpt } from './parsers.js';
 import { createResolver } from './servers.js';
 import type { CaaRecord, DnsLookup, DnsResult, MxRecord, WildcardProbe } from './types.js';
+import { resolveDnssec } from './dnssec.js';
 
 export type DnsResolver = Pick<
   Resolver,
   'resolve4' | 'resolve6' | 'resolveMx' | 'resolveNs' | 'resolveTxt' | 'resolveCaa'
->;
+> & { getServers?: () => string[] };
 
 async function attempt<T>(fn: () => Promise<T[]>): Promise<DnsLookup<T>> {
   try {
@@ -102,7 +104,8 @@ export async function resolveDns(
   hostname: string,
   resolver: DnsResolver = createResolver(),
 ): Promise<DnsResult> {
-  const [a, aaaa, mx, ns, txt, caaResult, dmarcResult, mtaStsTxt, tlsRptTxt, wildcard] =
+  const dnssecServers = resolver.getServers?.();
+  const [a, aaaa, mx, ns, txt, caaResult, dmarcResult, mtaStsTxt, tlsRptTxt, wildcard, dnssec] =
     await Promise.all([
       attempt<string>(() => resolver.resolve4(hostname)),
       attempt<string>(() => resolver.resolve6(hostname)),
@@ -119,6 +122,9 @@ export async function resolveDns(
       lookupTxt(resolver, `_mta-sts.${hostname}`),
       lookupTxt(resolver, `_smtp._tls.${hostname}`),
       probeWildcard(resolver, hostname),
+      isIP(hostname) !== 0 || dnssecServers === undefined
+        ? Promise.resolve(null)
+        : resolveDnssec(hostname, dnssecServers),
     ]);
 
   return {
@@ -139,5 +145,6 @@ export async function resolveDns(
     tlsRptTxt,
     tlsRpt: tlsRptTxt.ok ? parseTlsRpt(tlsRptTxt.records) : null,
     wildcard,
+    dnssec,
   };
 }

@@ -49,6 +49,26 @@ export interface WildcardProbe {
   aaaa: DnsLookup<string>;
 }
 
+export interface DsRecord {
+  keyTag: number;
+  algorithm: number;
+  digestType: number;
+  digest: string;
+}
+
+export interface DnskeyRecord {
+  flags: number;
+  protocol: number;
+  algorithm: number;
+  publicKey: string;
+}
+
+export interface DnssecResult {
+  ds: DsRecord[];
+  dnskey: DnskeyRecord[];
+  authenticated: boolean;
+}
+
 export interface DnsResult {
   hostname: string;
   a: DnsLookup<string>;
@@ -70,4 +90,5 @@ export interface DnsResult {
   tlsRpt: TlsRptRecord | null;
   /** Lookups for a random name under the scanned name, to detect a wildcard record. */
   wildcard: WildcardProbe;
+  dnssec: DnssecResult | null;
 }

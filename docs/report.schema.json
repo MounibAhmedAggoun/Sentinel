@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.12"
+      "const": "1.13"
     },
     "tool": {
       "type": "object",
@@ -671,6 +671,67 @@
           },
           "required": ["name", "a", "aaaa"],
           "additionalProperties": false
+        },
+        "dnssec": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "keyTag": {
+                        "type": "number"
+                      },
+                      "algorithm": {
+                        "type": "number"
+                      },
+                      "digestType": {
+                        "type": "number"
+                      },
+                      "digest": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["keyTag", "algorithm", "digestType", "digest"],
+                    "additionalProperties": false
+                  }
+                },
+                "dnskey": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "flags": {
+                        "type": "number"
+                      },
+                      "protocol": {
+                        "type": "number"
+                      },
+                      "algorithm": {
+                        "type": "number"
+                      },
+                      "publicKey": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["flags", "protocol", "algorithm", "publicKey"],
+                    "additionalProperties": false
+                  }
+                },
+                "authenticated": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["ds", "dnskey", "authenticated"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -688,7 +749,8 @@
         "mtaSts",
         "tlsRptTxt",
         "tlsRpt",
-        "wildcard"
+        "wildcard",
+        "dnssec"
       ],
       "additionalProperties": false
     },

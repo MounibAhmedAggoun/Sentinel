@@ -113,8 +113,8 @@ describe('built CLI end to end', () => {
       ],
       { cwd: repoRoot, encoding: 'utf8', timeout: 30_000 },
     );
-    expect(initial.status, initial.stderr).toBeLessThanOrEqual(1);
-    expect(initial.stdout).toContain('Sentinel scan');
+    expect(initial.status, `${initial.stderr}\nstdout:${initial.stdout}`).toBeLessThanOrEqual(1);
+    expect(initial.stdout, `${initial.stderr}`).toContain('Sentinel scan');
 
     const validated = spawnSync(process.execPath, [cli, 'validate', baseline], {
       cwd: repoRoot,

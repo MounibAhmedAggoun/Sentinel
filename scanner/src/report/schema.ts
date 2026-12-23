@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.12';
+export const SCHEMA_VERSION = '1.13';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -37,6 +37,27 @@ const dns = z.object({
     a: dnsLookup(z.string()),
     aaaa: dnsLookup(z.string()),
   }),
+  dnssec: z
+    .object({
+      ds: z.array(
+        z.object({
+          keyTag: z.number(),
+          algorithm: z.number(),
+          digestType: z.number(),
+          digest: z.string(),
+        }),
+      ),
+      dnskey: z.array(
+        z.object({
+          flags: z.number(),
+          protocol: z.number(),
+          algorithm: z.number(),
+          publicKey: z.string(),
+        }),
+      ),
+      authenticated: z.boolean(),
+    })
+    .nullable(),
 });
 
 const httpHop = z.object({

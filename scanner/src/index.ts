@@ -1,4 +1,5 @@
 export { resolveDns, type DnsResolver } from './dns/resolve.js';
+export { resolveDnssec } from './dns/dnssec.js';
 export { createResolver, parseDnsServers, type DnsServersParse } from './dns/servers.js';
 export { parseDmarc, parseSpf } from './dns/parsers.js';
 export type * from './dns/types.js';

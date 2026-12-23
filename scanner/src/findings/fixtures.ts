@@ -43,6 +43,7 @@ export function makeScan(overrides: Partial<ScanResult> = {}): ScanResult {
         a: { ok: false, error: { code: 'NXDOMAIN', message: 'not found' } },
         aaaa: { ok: false, error: { code: 'NXDOMAIN', message: 'not found' } },
       },
+      dnssec: null,
     },
     http: {
       startUrl: 'https://example.com/',
