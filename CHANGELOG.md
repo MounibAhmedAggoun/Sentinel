@@ -24,10 +24,14 @@
 - Dangling counterpart CNAME detection in `HTTP-022` evidence.
 - UDP DNSSEC `DS` and `DNSKEY` observation via `dns-packet`.
 - Full sanitized CT hostname lists in JUnit and SARIF outputs.
+- Applied suppression metadata (`rule`, `reason`, `title`, `expires`,
+  `matchedCount`) in JSON reports.
+- Scope enforcement (`--scope`) for targets, redirects and counterpart checks.
+- Scoped DNS-only subdomain takeover checks via `sentinel recon`.
 
 ### Changed
 
-- Report schema advanced to 1.13.
+- Report schema advanced to 1.14.
 - DNS report errors now include failed MTA-STS, TLS-RPT and wildcard lookups.
 - Timeout errors are preserved ahead of later fallback connection errors.
 - MTA-STS and TLS-RPT version tags are matched case-sensitively per RFC 8461/8460.

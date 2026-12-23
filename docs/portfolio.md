@@ -5,7 +5,7 @@
 Recheck these before publishing:
 
 - 60 rule documentation pages
-- 1009 tests passing and 1 skipped (72 test files) in the last repository run recorded here
+- 1030 tests passing and 1 skipped (75 test files) in the last repository run recorded here
 - 84.49% local line coverage when coverage was last measured
 - 5 screen output formats: table, Markdown, HTML, JUnit and SARIF
 - No scan results or response samples committed to the repository

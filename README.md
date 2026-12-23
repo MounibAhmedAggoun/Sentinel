@@ -109,6 +109,7 @@ never as a finding.
 | `--ct`                     | Include names from public Certificate Transparency logs                    |
 | `--baseline <file>`        | Report findings not already present in an earlier report                   |
 | `--suppressions <file>`    | Suppress listed findings with reason and optional expiry                   |
+| `--scope <file>`           | Enforce include/exclude host patterns; refuse out-of-scope hosts           |
 | `--config <file>`          | Read supported options from JSON; command-line flags take precedence       |
 | `--user-agent <text>`      | Set the HTTP User-Agent                                                    |
 | `--max-redirects <n>`      | Follow at most 1 to 10 redirects                                           |
@@ -132,6 +133,7 @@ check, and the two options cannot be used together. To see every rule and its ID
 
 ```bash
 node cli/dist/index.js rules list
+node cli/dist/index.js recon --scope scope.json --from-report report.json
 ```
 
 ## GitHub Action
