@@ -1,0 +1,35 @@
+name: Bug report
+description: Report incorrect Sentinel behavior
+title: 'bug: '
+labels:
+  - bug
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the incorrect behavior and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include the command, relevant non-secret config, and environment.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Logs or report
+      description: Paste redacted logs or report output. Remove hosts, credentials and private data if sensitive.
+  - type: dropdown
+    id: authorization
+    attributes:
+      label: Authorization
+      description: Confirm that the target is one you own or are authorized to test.
+      options:
+        - I own or have authorization to test the target
+        - Not applicable / repository issue
+    validations:
+      required: true

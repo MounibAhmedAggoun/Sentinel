@@ -74,6 +74,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Why:** Repository checks should also protect the local and VS Code commit
   flows, not only CI.
 
+## GitHub issue and pull request templates (Engineering quality)
+
+- **Decision:** Pull requests use a single required review template covering
+  tests, authorization, security boundaries, generated files and security
+  decisions. Bug reports and feature requests use structured issue forms.
+- **Why:** Consistent submissions should make authorization, safety,
+  reproducibility and documentation expectations explicit before review.
+
 ## Template
 
 - **Date:**

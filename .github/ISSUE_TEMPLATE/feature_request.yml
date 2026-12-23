@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest a Sentinel feature
+title: 'feat: '
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What authorized workflow does this improve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the desired behavior and relevant scope or limits.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: roadmap
+    attributes:
+      label: Roadmap relationship
+      options:
+        - Existing roadmap item
+        - New request
+        - Unsure
+    validations:
+      required: true
