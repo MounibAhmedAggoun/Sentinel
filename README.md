@@ -204,6 +204,7 @@ published npm package. The API and dashboard come after that.
 ```bash
 npm run check           # lint, format check, type check, tests
 npm test                # tests only
+npm test -- cli/src/e2e.test.ts # built CLI end-to-end test
 npm run build --workspace cli   # build the CLI bundle
 npm run mutation        # mutation testing on net-guard
 npm run export-schema   # regenerate docs/report.schema.json

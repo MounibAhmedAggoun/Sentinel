@@ -44,6 +44,17 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Local check:** `npm run check:schema` regenerates and verifies the
   committed schema.
 
+## CLI end-to-end tests (Engineering quality)
+
+- **Decision:** CLI end-to-end tests build the CLI bundle and run it in a child
+  process against real loopback HTTP and UDP DNS servers.
+- **Why:** Unit and module integration tests do not prove that the built
+  executable, flag parsing, output paths, baseline, suppressions, config, and
+  exit codes work together.
+- **Limits:** Local HTTP ports are selected from Sentinel's fixed allowed port
+  list, and loopback scans require `--allow-private`, which is command-line
+  only.
+
 ## Template
 
 - **Date:**
