@@ -1,0 +1,20 @@
+name: Sentinel Action self-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sentinel-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Scan an allowed target
+        uses: ./
+        with:
+          target: example.com
+          ports: '443'
+          fail-on: high

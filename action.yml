@@ -1,0 +1,160 @@
+name: Sentinel
+description: Run Sentinel against an authorized target.
+
+inputs:
+  target:
+    description: Hostname or IP address to scan.
+    required: true
+  ports:
+    description: Comma-separated ports to check.
+    required: false
+    default: ''
+  expected-ports:
+    description: Comma-separated ports that are expected to be open.
+    required: false
+    default: ''
+  fail-on:
+    description: Exit with findings at or above this severity.
+    required: false
+    default: ''
+  only:
+    description: Report only these comma-separated rule IDs.
+    required: false
+    default: ''
+  skip:
+    description: Leave out these comma-separated rule IDs.
+    required: false
+    default: ''
+  ct:
+    description: Include Certificate Transparency names.
+    required: false
+    default: 'false'
+  baseline:
+    description: Path to an earlier JSON report.
+    required: false
+    default: ''
+  suppressions:
+    description: Path to a suppressions JSON file.
+    required: false
+    default: ''
+  config:
+    description: Path to a Sentinel JSON config file.
+    required: false
+    default: ''
+  user-agent:
+    description: Custom User-Agent header.
+    required: false
+    default: ''
+  max-redirects:
+    description: Maximum redirects per target request.
+    required: false
+    default: ''
+  dns-server:
+    description: Comma-separated DNS server IPs.
+    required: false
+    default: ''
+  max-duration:
+    description: Overall scan time limit in seconds.
+    required: false
+    default: ''
+  timeout:
+    description: Per-request time limit in seconds.
+    required: false
+    default: ''
+
+outputs:
+  exit-code:
+    description: Sentinel's scan exit code.
+    value: ${{ steps.scan.outputs.exit-code }}
+  report-path:
+    description: Path to the JSON report.
+    value: ${{ steps.scan.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 22
+        cache: npm
+
+    - name: Install and build Sentinel
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$GITHUB_WORKSPACE"
+        npm ci
+        npm run build --workspace cli
+
+    - name: Run Sentinel
+      id: scan
+      continue-on-error: true
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_PORTS: ${{ inputs.ports }}
+        INPUT_EXPECTED_PORTS: ${{ inputs.expected-ports }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_ONLY: ${{ inputs.only }}
+        INPUT_SKIP: ${{ inputs.skip }}
+        INPUT_CT: ${{ inputs.ct }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_SUPPRESSIONS: ${{ inputs.suppressions }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_USER_AGENT: ${{ inputs.user-agent }}
+        INPUT_MAX_REDIRECTS: ${{ inputs.max-redirects }}
+        INPUT_DNS_SERVER: ${{ inputs.dns-server }}
+        INPUT_MAX_DURATION: ${{ inputs.max-duration }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+      run: |
+        set -uo pipefail
+
+        report="$RUNNER_TEMP/sentinel-report.json"
+        markdown="$RUNNER_TEMP/sentinel-markdown.md"
+        log="$RUNNER_TEMP/sentinel.log"
+        args=(scan --format markdown --json "$report")
+
+        append_input() {
+          local flag="$1"
+          local value="$2"
+          if [[ -n "$value" ]]; then
+            args+=("$flag" "$value")
+          fi
+        }
+
+        append_input --ports "$INPUT_PORTS"
+        append_input --expected-ports "$INPUT_EXPECTED_PORTS"
+        append_input --fail-on "$INPUT_FAIL_ON"
+        append_input --only "$INPUT_ONLY"
+        append_input --skip "$INPUT_SKIP"
+        append_input --baseline "$INPUT_BASELINE"
+        append_input --suppressions "$INPUT_SUPPRESSIONS"
+        append_input --config "$INPUT_CONFIG"
+        append_input --user-agent "$INPUT_USER_AGENT"
+        append_input --max-redirects "$INPUT_MAX_REDIRECTS"
+        append_input --dns-server "$INPUT_DNS_SERVER"
+        append_input --max-duration "$INPUT_MAX_DURATION"
+        append_input --timeout "$INPUT_TIMEOUT"
+        if [[ "${INPUT_CT,,}" == "true" ]]; then
+          args+=(--ct)
+        fi
+        args+=(-- "$INPUT_TARGET")
+
+        set +e
+        node "$GITHUB_WORKSPACE/cli/dist/index.js" "${args[@]}" >"$markdown" 2>"$log"
+        code=$?
+        set -e
+
+        cat "$log" >&2
+        cat "$markdown"
+        cat "$markdown" >>"$GITHUB_STEP_SUMMARY"
+
+        echo "exit-code=$code" >>"$GITHUB_OUTPUT"
+        echo "report-path=$report" >>"$GITHUB_OUTPUT"
+
+    - name: Return Sentinel exit code
+      shell: bash
+      env:
+        SENTINEL_EXIT_CODE: ${{ steps.scan.outputs.exit-code }}
+      run: exit "${SENTINEL_EXIT_CODE}"

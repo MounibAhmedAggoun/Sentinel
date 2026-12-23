@@ -2,6 +2,20 @@
 
 A running log. Add an entry whenever a security-relevant choice is made.
 
+## GitHub Action (N-12)
+
+- **Decision:** Sentinel provides a composite Action that checks out as normal,
+  builds the repository code at the invoked ref, and runs the built CLI. The
+  Action does not download the published npm package, because published
+  releases can lag behind repository changes.
+- **Inputs:** Action inputs are passed to the shell as environment variables,
+  collected in a bash array, and placed before `--` and the target. The
+  `allow-private` escape hatch is intentionally not exposed.
+- **Limits:** Windows and macOS runners were not tested. The Action builds the
+  whole monorepo for every run, and its public target self-test is manual.
+- **Known gap:** SARIF code-scanning upload and non-file SARIF location display
+  remain to be tested before that optional follow-up is enabled.
+
 ## Template
 
 - **Date:**
