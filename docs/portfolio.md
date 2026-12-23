@@ -4,8 +4,8 @@
 
 Recheck these before publishing:
 
-- 58 rule documentation pages
-- 992 tests passing and 1 skipped in the last repository run recorded here
+- 60 rule documentation pages
+- 1009 tests passing and 1 skipped (72 test files) in the last repository run recorded here
 - 84.49% local line coverage when coverage was last measured
 - 5 screen output formats: table, Markdown, HTML, JUnit and SARIF
 - No scan results or response samples committed to the repository
@@ -15,7 +15,7 @@ Recheck these before publishing:
 ## CV bullets
 
 - Built a TypeScript/Node.js defensive web reconnaissance CLI with DNS, HTTP,
-  TCP and TLS modules, 58 documented findings rules and schema-validated JSON reports.
+  TCP and TLS modules, 60 documented findings rules and schema-validated JSON reports.
 - Hardened outbound scanning with resolve-once/revalidate networking, SSRF
   coverage, Docker hardening, constrained ports and safe report output.
 - Established CI/CD for Node 22/24, mutation testing, coverage, schema drift,

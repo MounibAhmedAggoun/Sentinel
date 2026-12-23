@@ -213,12 +213,11 @@ with no network access.
 
 ## Status and roadmap
 
-The CLI is working and tested. The REST API and the dashboard are not built; the
-`api` and `frontend` folders are placeholders.
-
-Planned next: more checks (deeper TLS, `security.txt`, more headers), a rule
-catalog with one page per rule, baselines for "new since last scan", and a
-published npm package. The API and dashboard come after that.
+The CLI is working and tested, with 60 documented rules, baselines, suppressions,
+a composite GitHub Action, API docs, and coverage/schema-drift checks in CI.
+The REST API and the dashboard are not built; the `api` and `frontend` folders
+are placeholders, and scheduled rescans and bug-bounty recon features come after
+those.
 
 ## Limitations
 
@@ -253,7 +252,7 @@ by the Husky pre-commit hook.
 - API reference: run `npm run docs:api` and open `docs/api/index.html` (generated output is not committed)
 - [`docs/security-decisions.md`](docs/security-decisions.md): why each security choice was made
 - [`docs/adr/`](docs/adr/README.md): architecture decision records
-- [`docs/threat-model.md`](docs/threat-model.md): threat model (in progress)
+- [`docs/threat-model.md`](docs/threat-model.md): STRIDE threat model
 - [`docs/report.schema.json`](docs/report.schema.json): the report format
 - [`docs/rules/`](docs/rules/README.md): one page per rule, with false positives, fix snippets and references
 - [`SECURITY.md`](SECURITY.md): vulnerability reporting policy
