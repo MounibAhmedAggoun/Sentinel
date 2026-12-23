@@ -226,6 +226,7 @@ describe('applySuppressions', () => {
     expect(applySuppressions([csp, hsts], [], NOW)).toEqual({
       kept: [csp, hsts],
       suppressed: 0,
+      applied: [],
       expired: [],
       unused: [],
     });
@@ -250,5 +251,27 @@ describe('applySuppressions', () => {
 
     expect(result.suppressed).toBe(1);
     expect(result.unused).toEqual([]);
+    expect(result.applied).toEqual([
+      { rule: 'HTTP-001', reason: 'a', title: null, expires: null, matchedCount: 1 },
+      { rule: 'HTTP-001', reason: 'b', title: csp.title, expires: null, matchedCount: 1 },
+    ]);
+  });
+
+  it('records reason, title, expiry and match count for applied suppressions', () => {
+    const result = applySuppressions(
+      [port80, port443],
+      [{ rule: 'TCP-001', reason: 'expected web ports', expires: '2026-12-31' }],
+      NOW,
+    );
+
+    expect(result.applied).toEqual([
+      {
+        rule: 'TCP-001',
+        reason: 'expected web ports',
+        title: null,
+        expires: '2026-12-31',
+        matchedCount: 2,
+      },
+    ]);
   });
 });

@@ -502,6 +502,7 @@ program
         const report = buildReport({
           scan,
           findings: allFindings,
+          suppressions: hidden?.applied,
           startedAt,
           finishedAt: new Date(),
           toolVersion: VERSION,

@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.13"
+      "const": "1.14"
     },
     "tool": {
       "type": "object",
@@ -1680,6 +1680,33 @@
         "additionalProperties": false
       }
     },
+    "suppressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "title": {
+            "type": ["string", "null"]
+          },
+          "expires": {
+            "type": ["string", "null"]
+          },
+          "matchedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["rule", "reason", "title", "expires", "matchedCount"],
+        "additionalProperties": false
+      }
+    },
     "errors": {
       "type": "array",
       "items": {
@@ -1718,6 +1745,7 @@
     "tcp",
     "tls",
     "findings",
+    "suppressions",
     "errors"
   ],
   "additionalProperties": false

@@ -88,11 +88,21 @@ export function isExpired(entry: Suppression, now: Date): boolean {
   return now.getTime() >= Date.parse(`${entry.expires}T00:00:00Z`) + DAY_MS;
 }
 
+export interface AppliedSuppression {
+  rule: string;
+  reason: string;
+  title: string | null;
+  expires: string | null;
+  matchedCount: number;
+}
+
 export interface SuppressionResult<T> {
   /** The findings that no active suppression covers. */
   kept: T[];
   /** How many findings were left out. */
   suppressed: number;
+  /** Active entries that matched at least one finding, with match counts and reasons. */
+  applied: AppliedSuppression[];
   /** Entries whose expiry day has passed. They no longer hide anything. */
   expired: Suppression[];
   /** Active entries that matched no finding in this scan. */
@@ -114,7 +124,7 @@ export function applySuppressions<T extends { ruleId: string; title: string }>(
         entry.targets.some((candidate) => candidate.toLowerCase() === target.toLowerCase())),
   );
   const expired = entries.filter((entry) => isExpired(entry, now));
-  const used = new Set<Suppression>();
+  const counts = new Map<Suppression, number>();
 
   const kept = findings.filter((finding) => {
     const matches = active.filter(
@@ -122,14 +132,29 @@ export function applySuppressions<T extends { ruleId: string; title: string }>(
         entry.rule === finding.ruleId &&
         (entry.title === undefined || entry.title === finding.title),
     );
-    for (const entry of matches) used.add(entry);
+    for (const entry of matches) counts.set(entry, (counts.get(entry) ?? 0) + 1);
     return matches.length === 0;
   });
+
+  const applied: AppliedSuppression[] = [];
+  for (const entry of active) {
+    const matchedCount = counts.get(entry) ?? 0;
+    if (matchedCount > 0) {
+      applied.push({
+        rule: entry.rule,
+        reason: entry.reason,
+        title: entry.title ?? null,
+        expires: entry.expires ?? null,
+        matchedCount,
+      });
+    }
+  }
 
   return {
     kept,
     suppressed: findings.length - kept.length,
+    applied,
     expired,
-    unused: active.filter((entry) => !used.has(entry)),
+    unused: active.filter((entry) => !counts.has(entry)),
   };
 }

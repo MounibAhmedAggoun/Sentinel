@@ -299,7 +299,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     "dnsServers": [],
     "userAgent": null,
   },
-  "schemaVersion": "1.13",
+  "schemaVersion": "1.14",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,
@@ -315,6 +315,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     "url": "https://example.com/.well-known/security.txt",
   },
   "startedAt": "2026-10-01T10:00:00.000Z",
+  "suppressions": [],
   "target": "example.com",
   "tcp": {
     "ok": true,

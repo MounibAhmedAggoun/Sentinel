@@ -2,9 +2,12 @@ import type { Finding, ScanResult } from '../findings/types.js';
 import type { HttpResult } from '../http/types.js';
 import { reportSchema, SCHEMA_VERSION, type Report } from './schema.js';
 
+export type AppliedSuppression = Report['suppressions'][number];
+
 export interface BuildReportInput {
   scan: ScanResult;
   findings: Finding[];
+  suppressions?: readonly AppliedSuppression[] | undefined;
   startedAt: Date;
   finishedAt: Date;
   toolVersion: string;
@@ -164,6 +167,7 @@ export function buildReport(input: BuildReportInput): Report {
     tcp: scan.tcp,
     tls: scan.tls,
     findings,
+    suppressions: [...(input.suppressions ?? [])],
     errors: collectErrors(scan),
   });
 }

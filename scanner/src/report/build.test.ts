@@ -41,6 +41,35 @@ describe('buildReport', () => {
     expect(report.findings.every((f) => f.remediation !== '')).toBe(true);
   });
 
+  it('records applied suppressions with reasons and expiry dates', () => {
+    const report = buildReport({
+      scan: makeScan(),
+      findings: [],
+      suppressions: [
+        {
+          rule: 'TCP-001',
+          reason: 'approved public port',
+          title: 'TCP port 443 observed open',
+          expires: '2027-01-31',
+          matchedCount: 1,
+        },
+      ],
+      startedAt: STARTED,
+      finishedAt: FINISHED,
+      toolVersion: '0.1.0',
+    });
+
+    expect(report.suppressions).toEqual([
+      {
+        rule: 'TCP-001',
+        reason: 'approved public port',
+        title: 'TCP port 443 observed open',
+        expires: '2027-01-31',
+        matchedCount: 1,
+      },
+    ]);
+  });
+
   it('has an empty errors list when every check worked', () => {
     expect(build().errors).toEqual([]);
   });

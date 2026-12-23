@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.13';
+export const SCHEMA_VERSION = '1.14';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -206,6 +206,14 @@ const finding = z.object({
   remediation: z.string(),
 });
 
+const appliedSuppression = z.object({
+  rule: z.string(),
+  reason: z.string(),
+  title: z.string().nullable(),
+  expires: z.string().nullable(),
+  matchedCount: z.number().int().nonnegative(),
+});
+
 export const reportSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   tool: z.object({ name: z.literal('sentinel'), version: z.string() }),
@@ -227,6 +235,7 @@ export const reportSchema = z.object({
   tcp,
   tls,
   findings: z.array(finding),
+  suppressions: z.array(appliedSuppression),
   /** Problems with the scan itself (a check that failed), as opposed to findings about the target. */
   errors: z.array(z.object({ module: z.string(), code: z.string(), message: z.string() })),
 });

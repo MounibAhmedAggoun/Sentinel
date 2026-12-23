@@ -152,9 +152,11 @@ A running log. Add an entry whenever a security-relevant choice is made.
 
 - **Decision:** Suppression entries may include an optional `targets` array.
   An entry with targets applies only to matching hostnames; entries without
-  targets remain global.
-- **Limits:** Suppression reason and expiry are not yet stored in report
-  output, and target matching is not part of the report schema.
+  targets remain global. Report schema 1.14 records matched suppressions
+  (rule, reason, optional title and expiry, and matched count) in
+  `suppressions` while keeping all findings in `findings`.
+- **Limits:** Target matching is not stored in `suppressions` report entries,
+  and unused/expired entries are still logged rather than written to reports.
 
 ## Phase 7 config and report options
 
