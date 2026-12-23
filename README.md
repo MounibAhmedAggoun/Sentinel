@@ -213,6 +213,10 @@ npm run docs:api        # generate TypeDoc API pages
 npm run docs:api:links  # check local links in generated API pages
 ```
 
+Commits use Conventional Commits and are checked locally by commitlint. Staged
+JavaScript, TypeScript, JSON, YAML and Markdown files are formatted and linted
+by the Husky pre-commit hook.
+
 ## Documentation
 
 - API reference: run `npm run docs:api` and open `docs/api/index.html` (generated output is not committed)

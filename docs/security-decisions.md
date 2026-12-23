@@ -65,6 +65,15 @@ A running log. Add an entry whenever a security-relevant choice is made.
   without relying on unverified third-party action pins or permissions beyond
   repository reads.
 
+## Git hooks and commit messages (Engineering quality)
+
+- **Decision:** Husky runs lint-staged on staged files before commits and
+  commitlint on commit messages. lint-staged formats staged JSON, YAML and
+  Markdown files and runs ESLint plus Prettier on staged JavaScript/TypeScript
+  files.
+- **Why:** Repository checks should also protect the local and VS Code commit
+  flows, not only CI.
+
 ## Template
 
 - **Date:**
