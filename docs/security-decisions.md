@@ -123,6 +123,11 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Why:** A later IPv6 ENETUNREACH result can otherwise hide a real timeout
   from an earlier address.
 
+## Phase 7 MTA-STS and TLS-RPT parsing
+
+- **Decision:** MTA-STS `STSv1` and TLS-RPT `TLSRPTv1` version tags are matched
+  exactly and case-sensitively, following RFC 8461 and RFC 8460 ABNF.
+
 ## Template
 
 - **Date:**

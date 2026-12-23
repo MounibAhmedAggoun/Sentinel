@@ -1697,7 +1697,7 @@ _mta-sts.example.com.  IN  TXT  "v=STSv1; id=20261202000000Z"
   'DNS-014': {
     why: 'A record exists at _mta-sts or _smtp._tls, but it cannot be used as published. An MTA-STS record needs the version tag v=STSv1 and an id of 1 to 32 letters or digits. A TLS-RPT record needs the version tag v=TLSRPTv1 and a rua with at least one mailto: or https: address. A sending server may ignore a record that does not follow these rules, so the domain gets none of the protection or reports it expects.',
     falsePositives:
-      'Sentinel reads only the TXT record text. It does not fetch the MTA-STS policy file, and it does not check that a rua address accepts reports. A name with no record at all is reported by DNS-012 or DNS-013 and not here. Sentinel treats the version tags as case-insensitive, and this has not been checked against the RFCs, so a record that differs only in letter case may be handled differently by a sending server. Only the scanned name itself is checked.',
+      'Sentinel reads only the TXT record text. It does not fetch the MTA-STS policy file, and it does not check that a rua address accepts reports. A name with no record at all is reported by DNS-012 or DNS-013 and not here. MTA-STS and TLS-RPT version tags are case-sensitive as defined by RFC 8461 and RFC 8460, so differently-cased tags are not accepted. Only the scanned name itself is checked.',
     fixes: [
       {
         server: 'DNS zone',

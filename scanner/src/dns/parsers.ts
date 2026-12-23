@@ -24,7 +24,7 @@ export function parseDmarc(txtRecords: string[]): DmarcRecord | null {
 
 /** Finds the MTA-STS record (v=STSv1) among TXT values and extracts its id. */
 export function parseMtaSts(txtRecords: string[]): MtaStsRecord | null {
-  const raw = txtRecords.find((r) => /^v=STSv1\s*(;|$)/i.test(r.trim()));
+  const raw = txtRecords.find((r) => /^v=STSv1\s*(;|$)/.test(r.trim()));
   if (raw === undefined) return null;
 
   const match = /(?:^|;)\s*id\s*=\s*([A-Za-z0-9]{1,32})\s*(?:;|$)/.exec(raw);
@@ -33,10 +33,10 @@ export function parseMtaSts(txtRecords: string[]): MtaStsRecord | null {
 
 /** Finds the TLS-RPT record (v=TLSRPTv1) among TXT values and extracts its rua targets. */
 export function parseTlsRpt(txtRecords: string[]): TlsRptRecord | null {
-  const raw = txtRecords.find((r) => /^v=TLSRPTv1\s*(;|$)/i.test(r.trim()));
+  const raw = txtRecords.find((r) => /^v=TLSRPTv1\s*(;|$)/.test(r.trim()));
   if (raw === undefined) return null;
 
-  const match = /(?:^|;)\s*rua\s*=\s*([^;]*)/i.exec(raw);
+  const match = /(?:^|;)\s*rua\s*=\s*([^;]*)/.exec(raw);
   const rua = (match?.[1] ?? '')
     .split(',')
     .map((u) => u.trim())

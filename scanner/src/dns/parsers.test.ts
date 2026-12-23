@@ -77,6 +77,11 @@ describe('parseMtaSts', () => {
   it('does not match records that merely mention STSv1', () => {
     expect(parseMtaSts(['not v=STSv1; id=abc'])).toBeNull();
   });
+
+  it('requires the RFC case-sensitive STSv1 version tag', () => {
+    expect(parseMtaSts(['v=stsv1; id=abc'])).toBeNull();
+    expect(parseMtaSts(['V=STSv1; id=abc'])).toBeNull();
+  });
 });
 
 describe('parseTlsRpt', () => {
@@ -110,5 +115,10 @@ describe('parseTlsRpt', () => {
 
   it('does not match records that merely mention TLSRPTv1', () => {
     expect(parseTlsRpt(['not v=TLSRPTv1; rua=mailto:a@example.com'])).toBeNull();
+  });
+
+  it('requires the RFC case-sensitive TLSRPTv1 version tag', () => {
+    expect(parseTlsRpt(['v=tlsrptv1; rua=mailto:a@example.com'])).toBeNull();
+    expect(parseTlsRpt(['V=TLSRPTv1; rua=mailto:a@example.com'])).toBeNull();
   });
 });
