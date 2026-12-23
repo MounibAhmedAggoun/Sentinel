@@ -293,7 +293,11 @@ exports[`buildReport > matches a snapshot 1`] = `
     "startUrl": "http://example.com/",
   },
   "mtaStsPolicy": null,
-  "schemaVersion": "1.9",
+  "options": {
+    "dnsServers": [],
+    "userAgent": null,
+  },
+  "schemaVersion": "1.10",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,

@@ -154,6 +154,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Limits:** Suppression reason and expiry are not yet stored in report
   output, and target matching is not part of the report schema.
 
+## Phase 7 config and report options
+
+- **Decision:** Baseline and suppression paths in JSON config files resolve
+  relative to the config file. Report schema 1.10 records custom User-Agent
+  and custom DNS server options.
+- **Limits:** The existing exact report-schema compatibility decision is not
+  changed. Optional report fields should be reviewed during that decision.
+
 ## Template
 
 - **Date:**

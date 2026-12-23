@@ -47,6 +47,21 @@ describe('loadConfig', () => {
     expect(await loadConfig(await write({}))).toEqual({ ok: true, config: {} });
   });
 
+  it('resolves baseline and suppressions paths relative to the config file', async () => {
+    const file = await write({
+      baseline: 'reports/base.json',
+      suppressions: 'rules/suppress.json',
+    });
+
+    expect(await loadConfig(file)).toEqual({
+      ok: true,
+      config: {
+        baseline: path.join(dir, 'reports/base.json'),
+        suppressions: path.join(dir, 'rules/suppress.json'),
+      },
+    });
+  });
+
   it('reports a missing file, a directory and a file that is not JSON', async () => {
     expect(await loadConfig(path.join(dir, 'nope.json'))).toEqual({
       ok: false,

@@ -1,4 +1,5 @@
 import { readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
 import { z } from 'zod';
 
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -58,7 +59,15 @@ export async function loadConfig(filePath: string): Promise<ConfigOutcome> {
   }
 
   const parsed = configSchema.safeParse(data);
-  if (parsed.success) return { ok: true, config: parsed.data };
+  if (parsed.success) {
+    const config = { ...parsed.data };
+    const base = path.dirname(path.resolve(filePath));
+    if (config.baseline !== undefined) config.baseline = path.resolve(base, config.baseline);
+    if (config.suppressions !== undefined) {
+      config.suppressions = path.resolve(base, config.suppressions);
+    }
+    return { ok: true, config };
+  }
 
   const issues = parsed.error.issues
     .slice(0, MAX_ISSUES_SHOWN)

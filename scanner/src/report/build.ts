@@ -8,6 +8,8 @@ export interface BuildReportInput {
   startedAt: Date;
   finishedAt: Date;
   toolVersion: string;
+  userAgent?: string | undefined;
+  dnsServers?: readonly string[] | undefined;
 }
 
 type ReportError = Report['errors'][number];
@@ -147,6 +149,10 @@ export function buildReport(input: BuildReportInput): Report {
     httpPlain: redactHttp(scan.httpPlain),
     securityTxt: scan.securityTxt,
     mtaStsPolicy: scan.mtaStsPolicy,
+    options: {
+      userAgent: input.userAgent ?? null,
+      dnsServers: [...(input.dnsServers ?? [])],
+    },
     counterpart:
       scan.counterpart === null
         ? null

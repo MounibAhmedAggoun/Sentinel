@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.9';
+export const SCHEMA_VERSION = '1.10';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -196,6 +196,10 @@ export const reportSchema = z.object({
   httpPlain: httpResult,
   securityTxt,
   mtaStsPolicy,
+  options: z.object({
+    userAgent: z.string().nullable(),
+    dnsServers: z.array(z.string()),
+  }),
   counterpart,
   ct,
   tcp,

@@ -505,6 +505,8 @@ program
           startedAt,
           finishedAt: new Date(),
           toolVersion: VERSION,
+          userAgent: requestOptions.userAgent,
+          dnsServers,
         });
 
         if (options.json !== undefined) {
