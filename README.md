@@ -207,6 +207,7 @@ npm test                # tests only
 npm run build --workspace cli   # build the CLI bundle
 npm run mutation        # mutation testing on net-guard
 npm run export-schema   # regenerate docs/report.schema.json
+npm run check:schema    # regenerate and verify docs/report.schema.json has no drift
 npm run docs:api        # generate TypeDoc API pages
 npm run docs:api:links  # check local links in generated API pages
 ```

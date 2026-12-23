@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.2"
+      "const": "1.8"
     },
     "tool": {
       "type": "object",
@@ -438,9 +438,258 @@
               "type": "null"
             }
           ]
+        },
+        "mtaStsTxt": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "records": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["ok", "records"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["ok", "error"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "mtaSts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "raw": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["raw", "id"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tlsRptTxt": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "records": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["ok", "records"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "boolean",
+                  "const": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"],
+                  "additionalProperties": false
+                }
+              },
+              "required": ["ok", "error"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "tlsRpt": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "raw": {
+                  "type": "string"
+                },
+                "rua": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": ["raw", "rua"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wildcard": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "a": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "records": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["ok", "records"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code", "message"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["ok", "error"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "aaaa": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "records": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": ["ok", "records"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["code", "message"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["ok", "error"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": ["name", "a", "aaaa"],
+          "additionalProperties": false
         }
       },
-      "required": ["hostname", "a", "aaaa", "mx", "ns", "txt", "caa", "dmarcTxt", "spf", "dmarc"],
+      "required": [
+        "hostname",
+        "a",
+        "aaaa",
+        "mx",
+        "ns",
+        "txt",
+        "caa",
+        "dmarcTxt",
+        "spf",
+        "dmarc",
+        "mtaStsTxt",
+        "mtaSts",
+        "tlsRptTxt",
+        "tlsRpt",
+        "wildcard"
+      ],
       "additionalProperties": false
     },
     "http": {
@@ -663,6 +912,300 @@
       "required": ["startUrl", "finalUrl", "hops", "error"],
       "additionalProperties": false
     },
+    "securityTxt": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "finalUrl": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "type": ["number", "null"]
+        },
+        "contentType": {
+          "type": ["string", "null"]
+        },
+        "observed": {
+          "type": "boolean"
+        },
+        "hasContact": {
+          "type": "boolean"
+        },
+        "expiresCount": {
+          "type": "number"
+        },
+        "expires": {
+          "type": ["string", "null"]
+        },
+        "expired": {
+          "type": "boolean"
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": ["code", "message"],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "finalUrl",
+        "status",
+        "contentType",
+        "observed",
+        "hasContact",
+        "expiresCount",
+        "expires",
+        "expired",
+        "signed",
+        "truncated",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "counterpart": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "hostname": {
+              "type": "string"
+            },
+            "resolves": {
+              "type": "boolean"
+            },
+            "http": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "startUrl": {
+                      "type": "string"
+                    },
+                    "finalUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "hops": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "number"
+                          },
+                          "headers": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "cookies": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "secure": {
+                                  "type": "boolean"
+                                },
+                                "httpOnly": {
+                                  "type": "boolean"
+                                },
+                                "sameSite": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": ["strict", "lax", "none"]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "pathIsRoot": {
+                                  "type": "boolean"
+                                },
+                                "hasDomain": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "secure",
+                                "httpOnly",
+                                "sameSite",
+                                "pathIsRoot",
+                                "hasDomain"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "remoteIp": {
+                            "type": "string"
+                          },
+                          "timingMs": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["url", "status", "headers", "cookies", "remoteIp", "timingMs"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["code", "message"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["startUrl", "finalUrl", "hops", "error"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["hostname", "resolves", "http"],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ct": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "domain": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "const": "crt.sh"
+            },
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "namesTruncated": {
+              "type": "boolean"
+            },
+            "certificates": {
+              "type": "number"
+            },
+            "issuers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "certificates": {
+                    "type": "number"
+                  }
+                },
+                "required": ["name", "certificates"],
+                "additionalProperties": false
+              }
+            },
+            "error": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["code", "message"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "domain",
+            "source",
+            "names",
+            "namesTruncated",
+            "certificates",
+            "issuers",
+            "error"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "tcp": {
       "anyOf": [
         {
@@ -830,6 +1373,69 @@
                   ],
                   "additionalProperties": false
                 },
+                "chain": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "object",
+                        "properties": {
+                          "commonName": {
+                            "type": ["string", "null"]
+                          },
+                          "organization": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["commonName", "organization"],
+                        "additionalProperties": false
+                      },
+                      "issuer": {
+                        "type": "object",
+                        "properties": {
+                          "commonName": {
+                            "type": ["string", "null"]
+                          },
+                          "organization": {
+                            "type": ["string", "null"]
+                          }
+                        },
+                        "required": ["commonName", "organization"],
+                        "additionalProperties": false
+                      },
+                      "validFrom": {
+                        "type": "string"
+                      },
+                      "validTo": {
+                        "type": "string"
+                      },
+                      "fingerprint256": {
+                        "type": "string"
+                      },
+                      "keyType": {
+                        "type": ["string", "null"]
+                      },
+                      "keyBits": {
+                        "type": ["number", "null"]
+                      },
+                      "signatureAlgorithm": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "issuer",
+                      "validFrom",
+                      "validTo",
+                      "fingerprint256",
+                      "keyType",
+                      "keyBits",
+                      "signatureAlgorithm"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "analysis": {
                   "type": "object",
                   "properties": {
@@ -850,7 +1456,15 @@
                   "additionalProperties": false
                 }
               },
-              "required": ["ip", "protocol", "cipher", "alpnProtocol", "certificate", "analysis"],
+              "required": [
+                "ip",
+                "protocol",
+                "cipher",
+                "alpnProtocol",
+                "certificate",
+                "chain",
+                "analysis"
+              ],
               "additionalProperties": false
             }
           },
@@ -946,6 +1560,9 @@
     "dns",
     "http",
     "httpPlain",
+    "securityTxt",
+    "counterpart",
+    "ct",
     "tcp",
     "tls",
     "findings",

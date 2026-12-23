@@ -35,6 +35,15 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Badge:** The README badge records the verified local line coverage;
   regenerate it with `npm run test:coverage` when coverage changes.
 
+## Report schema drift (Engineering quality)
+
+- **Decision:** CI regenerates `docs/report.schema.json` on Node 24 and fails
+  if the exported JSON differs from the committed file.
+- **Why:** A report schema change must be deliberate and exported in the same
+  change, so consumers do not receive stale schema documentation.
+- **Local check:** `npm run check:schema` regenerates and verifies the
+  committed schema.
+
 ## Template
 
 - **Date:**

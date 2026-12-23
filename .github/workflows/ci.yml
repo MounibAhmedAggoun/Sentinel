@@ -28,6 +28,9 @@ jobs:
       - name: Measure coverage
         if: matrix.node == 24
         run: npm run test:coverage
+      - name: Check report schema drift
+        if: matrix.node == 24
+        run: npm run check:schema
       - run: npm run docs:api
       - run: npm run docs:api:links
       # Builds the CLI bundle and runs it, so a broken bundle fails CI.

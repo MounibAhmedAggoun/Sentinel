@@ -27,6 +27,7 @@
     "docs:api": "typedoc --options typedoc.json",
     "docs:api:links": "node scripts/check-doc-links.mjs docs/api",
     "export-schema": "tsx scripts/export-schema.ts",
+    "check:schema": "node scripts/check-schema.mjs",
     "export-rule-docs": "tsx scripts/export-rule-docs.ts",
     "mutation": "stryker run"
   },
