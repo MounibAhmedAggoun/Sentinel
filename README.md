@@ -259,6 +259,7 @@ by the Husky pre-commit hook.
 - [`SECURITY.md`](SECURITY.md): vulnerability reporting policy
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md): community standards
 - [`CHANGELOG.md`](CHANGELOG.md): release history
+- [`docs/portfolio.md`](docs/portfolio.md): portfolio bullets, demo and talk material
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to contribute
 
 ## License
