@@ -38,6 +38,8 @@ jobs:
         run: npm sbom --sbom-format cyclonedx --omit dev --workspace cli > sentinel-sbom.cdx.json
       - name: Publish to npm with provenance
         run: npm publish --workspace cli --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Create the GitHub Release with the SBOM attached
         run: gh release create "$GITHUB_REF_NAME" sentinel-sbom.cdx.json --generate-notes --verify-tag
         env:
