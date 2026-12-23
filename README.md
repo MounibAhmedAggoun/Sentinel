@@ -221,6 +221,7 @@ by the Husky pre-commit hook.
 
 - API reference: run `npm run docs:api` and open `docs/api/index.html` (generated output is not committed)
 - [`docs/security-decisions.md`](docs/security-decisions.md): why each security choice was made
+- [`docs/adr/`](docs/adr/README.md): architecture decision records
 - [`docs/threat-model.md`](docs/threat-model.md): threat model (in progress)
 - [`docs/report.schema.json`](docs/report.schema.json): the report format
 - [`docs/rules/`](docs/rules/README.md): one page per rule, with false positives, fix snippets and references
