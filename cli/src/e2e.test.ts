@@ -147,5 +147,15 @@ describe('built CLI end to end', () => {
     );
     expect(combined.status, combined.stderr).toBe(0);
     expect(combined.stdout).toContain('# Sentinel scan');
+
+    const scopeFile = path.join(tempDir, 'scope.json');
+    writeFileSync(scopeFile, JSON.stringify({ include: ['example.com'] }));
+    const outOfScope = spawnSync(
+      process.execPath,
+      [cli, 'scan', 'localhost', '--allow-private', '--scope', scopeFile],
+      { cwd: repoRoot, encoding: 'utf8', timeout: 10_000 },
+    );
+    expect(outOfScope.status, outOfScope.stderr).toBe(2);
+    expect(outOfScope.stderr).toContain('target outside scope');
   }, 60_000);
 });

@@ -182,6 +182,22 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Limits:** DNSSEC cryptographic chain validation, RRSIG/NSEC processing and
   DNS-over-TCP fallback are not implemented.
 
+## Phase 6 scope enforcement (`--scope`)
+
+- **Decision:** `--scope <file>` reads a strict JSON allowlist/denylist
+  (`{"include": [...], "exclude"?: [...]}`) of exact hostnames, IP addresses,
+  and leading `*.` wildcards requiring at least two labels after `*.`.
+  `exclude` always wins over `include`. Out-of-scope targets stop with exit
+  code 2 before any DNS or network activity, and out-of-scope redirect or
+  counterpart hosts are refused inside `resolveOnce`.
+- **Why:** Bug-bounty and authorized assessments require a hard guardrail so
+  neither typos nor cross-host redirects can cause Sentinel to contact hosts
+  outside an engagement's written scope.
+- **Limits:** Wildcard patterns match subdomains only (not the apex). The
+  opt-in `--ct` request to `crt.sh` is exempt because it explicitly queries a
+  third-party Certificate Transparency log rather than scanning target hosts.
+  Scope files may also be set in `--config` and resolve relative to it.
+
 ## Template
 
 - **Date:**

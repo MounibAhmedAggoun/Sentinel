@@ -22,6 +22,7 @@ const configSchema = z.strictObject({
   ct: z.boolean().optional(),
   baseline: z.string().optional(),
   suppressions: z.string().optional(),
+  scope: z.string().optional(),
   userAgent: z.string().optional(),
   maxRedirects: z.number().optional(),
   dnsServer: z.string().optional(),
@@ -66,6 +67,7 @@ export async function loadConfig(filePath: string): Promise<ConfigOutcome> {
     if (config.suppressions !== undefined) {
       config.suppressions = path.resolve(base, config.suppressions);
     }
+    if (config.scope !== undefined) config.scope = path.resolve(base, config.scope);
     return { ok: true, config };
   }
 

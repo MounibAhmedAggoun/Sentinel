@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
-import { resolveTarget, type ResolveResult } from '@sentinel/core';
+import { checkScope, resolveTarget, type ResolveResult, type ScopeRules } from '@sentinel/core';
 import {
   buildReport,
   createResolver,
@@ -41,6 +41,7 @@ import { countFailedModules } from './module-failures.js';
 import { parseFormat } from './output-format.js';
 import { filterFindings, markExpectedPorts, parseRuleList } from './rule-filter.js';
 import { applySuppressions, loadSuppressions, type Suppression } from './suppressions.js';
+import { loadScope } from './scope.js';
 import { parseMaxRedirects, parseUserAgent } from './request-options.js';
 import { parseTimeout } from './timeout.js';
 import { targetSchema } from './validate.js';
@@ -101,6 +102,10 @@ program
     'JSON file of findings to leave out, each with a reason and an optional expiry date',
   )
   .option(
+    '--scope <file>',
+    'JSON file listing allowed include/exclude host patterns; out-of-scope targets and redirects are refused',
+  )
+  .option(
     '--user-agent <text>',
     'send this User-Agent header on requests to the target, instead of the Sentinel default',
   )
@@ -139,6 +144,7 @@ program
         ct: boolean;
         baseline?: string;
         suppressions?: string;
+        scope?: string;
         userAgent?: string;
         maxRedirects?: string;
         dnsServer?: string;
@@ -334,6 +340,28 @@ program
           suppressionEntries = loaded.entries;
         }
 
+        // Read and enforce scope before any DNS or network activity.
+        let scopeRules: ScopeRules | null = null;
+        if (options.scope !== undefined) {
+          const loaded = await loadScope(options.scope);
+          if (!loaded.ok) {
+            logger.error({ reason: loaded.error }, 'invalid scope');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          const scopeCheck = checkScope(target, loaded.scope);
+          if (!scopeCheck.allowed) {
+            logger.error({ target, reason: scopeCheck.reason }, 'target outside scope');
+            process.exitCode = ExitCode.Usage;
+            return;
+          }
+          scopeRules = loaded.scope;
+          logger.info(
+            { file: options.scope, matchedPattern: scopeCheck.matchedPattern },
+            'scope enforced',
+          );
+        }
+
         logger.info({ target }, 'scan requested');
         logger.debug(
           {
@@ -364,14 +392,24 @@ program
         const startedAt = new Date();
 
         // Resolve once: every module reuses the IPs validated above.
-        // Other hosts (e.g. redirect targets) are still resolved and checked fresh.
+        // Other hosts (e.g. redirect targets and counterpart checks) are checked
+        // against the scope file first, then resolved and checked fresh by net-guard.
         const resolveOnce = (
           host: string,
           opts: { allowPrivate: boolean },
-        ): Promise<ResolveResult> =>
-          host.toLowerCase() === target.toLowerCase()
-            ? Promise.resolve(result)
-            : resolveTarget(host, opts);
+        ): Promise<ResolveResult> => {
+          if (host.toLowerCase() === target.toLowerCase()) return Promise.resolve(result);
+          if (scopeRules !== null) {
+            const scopeCheck = checkScope(host, scopeRules);
+            if (!scopeCheck.allowed) {
+              return Promise.resolve({
+                allowed: false,
+                reason: `outside scope: ${scopeCheck.reason}`,
+              });
+            }
+          }
+          return resolveTarget(host, opts);
+        };
 
         logger.debug({ module: 'dns' }, 'starting scan module');
         const dns = await withDeadline(() => resolveDns(target, createResolver(dnsServers)));
