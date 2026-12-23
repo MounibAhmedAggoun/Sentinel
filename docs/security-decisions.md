@@ -55,6 +55,16 @@ A running log. Add an entry whenever a security-relevant choice is made.
   list, and loopback scans require `--allow-private`, which is command-line
   only.
 
+## Security workflow (Engineering quality)
+
+- **Decision:** The repository security workflow runs on pull requests, pushes
+  to `main`, a weekly schedule, and manual dispatch. It uses pinned checkout
+  and Node setup actions, then performs a locked install, production dependency
+  audit, lint, tests, and CLI build.
+- **Why:** These checks provide repeatable supply-chain and code-quality signals
+  without relying on unverified third-party action pins or permissions beyond
+  repository reads.
+
 ## Template
 
 - **Date:**
