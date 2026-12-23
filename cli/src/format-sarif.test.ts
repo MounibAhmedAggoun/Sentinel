@@ -109,6 +109,44 @@ describe('formatSarif', () => {
     expect(text).not.toContain('\u0000');
   });
 
+  it('includes sanitized Certificate Transparency hostnames in run properties', () => {
+    const text = formatSarif(
+      report({
+        ct: {
+          domain: 'example.com',
+          source: 'crt.sh',
+          names: ['a.example.com', 'b\u001b.example.com'],
+          namesTruncated: true,
+          certificates: 4,
+          issuers: [],
+          error: null,
+        },
+      }),
+    );
+    const parsed = JSON.parse(text) as {
+      runs: {
+        properties?: {
+          certificateTransparency?: {
+            domain: string;
+            source: string;
+            certificates: number;
+            namesTruncated: boolean;
+            names: string[];
+          };
+        };
+      }[];
+    };
+
+    expect(text).not.toContain('\u001b');
+    expect(parsed.runs[0]?.properties?.certificateTransparency).toEqual({
+      domain: 'example.com',
+      source: 'crt.sh',
+      certificates: 4,
+      namesTruncated: true,
+      names: ['a.example.com', 'b?.example.com'],
+    });
+  });
+
   it('is deterministic for the same input', () => {
     const r = report({ findings: [finding('high', 'TLS-001', 't')] });
 

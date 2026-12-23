@@ -86,6 +86,29 @@ describe('formatJunit', () => {
     expect(text).toContain('&lt;script&gt;');
   });
 
+  it('includes Certificate Transparency hostnames in a non-failing testcase', () => {
+    const text = formatJunit(
+      report({
+        ct: {
+          domain: 'example.com',
+          source: 'crt.sh',
+          names: ['a.example.com', '<host>\u001b'],
+          namesTruncated: false,
+          certificates: 2,
+          issuers: [],
+          error: null,
+        },
+      }),
+      'low',
+    );
+
+    expect(text).toContain('tests="1" failures="0" errors="0"');
+    expect(text).toContain('classname="CT" name="Certificate Transparency hostnames"');
+    expect(text).toContain('a.example.com');
+    expect(text).toContain('&lt;host&gt;?');
+    expect(text).not.toContain('\u001b');
+  });
+
   it('is deterministic for the same input', () => {
     const r = report({ findings: [finding('high', 'TLS-001', 't')] });
 

@@ -42,6 +42,22 @@ export function formatSarif(report: Report): string {
     message: { text: sanitize(`${error.module}: ${error.code} (${error.message})`) },
   }));
 
+  const ct = report.ct;
+  const runProperties =
+    ct !== null && ct !== undefined && ct.error === null && ct.names.length > 0
+      ? {
+          properties: {
+            certificateTransparency: {
+              domain: sanitize(ct.domain),
+              source: sanitize(ct.source),
+              certificates: ct.certificates,
+              namesTruncated: ct.namesTruncated,
+              names: ct.names.map(sanitize),
+            },
+          },
+        }
+      : {};
+
   const sarif = {
     $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
     version: '2.1.0',
@@ -64,6 +80,7 @@ export function formatSarif(report: Report): string {
           },
         ],
         results,
+        ...runProperties,
       },
     ],
   };

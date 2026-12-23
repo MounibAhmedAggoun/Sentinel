@@ -46,6 +46,20 @@ export function formatJunit(report: Report, failOn: string): string {
     }
   }
 
+  const ct = report.ct;
+  if (ct !== null && ct !== undefined && ct.error === null && ct.names.length > 0) {
+    const header =
+      `${ct.names.length}${ct.namesTruncated ? '+' : ''} names at or under ${ct.domain}, ` +
+      `from ${ct.certificates} certificates, source ${ct.source}. ` +
+      `Sentinel did not connect to any of them.`;
+    const body = [header, ...ct.names].map(xml).join('\n');
+    cases.push(
+      `    <testcase classname="CT" name="Certificate Transparency hostnames">\n` +
+        `      <system-out>${body}</system-out>\n` +
+        `    </testcase>`,
+    );
+  }
+
   for (const error of report.errors) {
     cases.push(
       `    <testcase classname="scan" name="${xml(`${error.module}: ${error.code}`)}">\n` +
@@ -54,7 +68,7 @@ export function formatJunit(report: Report, failOn: string): string {
     );
   }
 
-  const tests = report.findings.length + report.errors.length;
+  const tests = cases.length;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<testsuites>',

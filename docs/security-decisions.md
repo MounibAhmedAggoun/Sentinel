@@ -141,7 +141,9 @@ A running log. Add an entry whenever a security-relevant choice is made.
 
 - **Decision:** crt.sh requests are attempted twice for timeout, connection
   failure or 502/503/504 responses. The existing 30-second timeout and 8 MB
-  body cap remain in place.
+  body cap remain in place. JUnit and SARIF outputs now include the full list
+  of observed, sanitized CT hostnames (in a non-failing JUnit testcase and in
+  SARIF `runs[0].properties.certificateTransparency`).
 - **Limits:** A second Certificate Transparency source is not implemented
   pending the roadmap decision. Live crt.sh reliability was not re-confirmed
   in this change.
