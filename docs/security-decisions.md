@@ -146,6 +146,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
   pending the roadmap decision. Live crt.sh reliability was not re-confirmed
   in this change.
 
+## Phase 7 suppression targets
+
+- **Decision:** Suppression entries may include an optional `targets` array.
+  An entry with targets applies only to matching hostnames; entries without
+  targets remain global.
+- **Limits:** Suppression reason and expiry are not yet stored in report
+  output, and target matching is not part of the report schema.
+
 ## Template
 
 - **Date:**

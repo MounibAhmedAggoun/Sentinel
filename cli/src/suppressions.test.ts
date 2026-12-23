@@ -231,6 +231,13 @@ describe('applySuppressions', () => {
     });
   });
 
+  it('limits an entry to listed targets', () => {
+    const entry = { rule: 'HTTP-001', reason: 'known', targets: ['example.com'] };
+
+    expect(applySuppressions([csp], [entry], NOW, 'EXAMPLE.COM').kept).toEqual([]);
+    expect(applySuppressions([csp], [entry], NOW, 'other.example').kept).toEqual([csp]);
+  });
+
   it('counts a finding once when two entries cover it', () => {
     const result = applySuppressions(
       [csp],

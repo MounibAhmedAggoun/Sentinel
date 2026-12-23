@@ -23,6 +23,7 @@ const entrySchema = z.strictObject({
     .string()
     .refine(isCalendarDate, { message: 'must be a date like 2027-01-31' })
     .optional(),
+  targets: z.array(z.string().min(1)).optional(),
 });
 
 const fileSchema = z.strictObject({
@@ -103,8 +104,15 @@ export function applySuppressions<T extends { ruleId: string; title: string }>(
   findings: readonly T[],
   entries: readonly Suppression[],
   now: Date = new Date(),
+  target?: string,
 ): SuppressionResult<T> {
-  const active = entries.filter((entry) => !isExpired(entry, now));
+  const active = entries.filter(
+    (entry) =>
+      !isExpired(entry, now) &&
+      (entry.targets === undefined ||
+        target === undefined ||
+        entry.targets.some((candidate) => candidate.toLowerCase() === target.toLowerCase())),
+  );
   const expired = entries.filter((entry) => isExpired(entry, now));
   const used = new Set<Suppression>();
 

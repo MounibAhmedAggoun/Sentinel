@@ -482,7 +482,9 @@ program
         // With --suppressions, findings that an active entry covers are left out of the
         // printed output and the exit code. The JSON report still holds them.
         const hidden =
-          suppressionEntries === null ? null : applySuppressions(afterBaseline, suppressionEntries);
+          suppressionEntries === null
+            ? null
+            : applySuppressions(afterBaseline, suppressionEntries, new Date(), target);
         const findings = hidden === null ? afterBaseline : hidden.kept;
         if (hidden !== null) {
           logger.info({ suppressed: hidden.suppressed }, 'suppressions applied');
