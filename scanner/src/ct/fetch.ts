@@ -12,6 +12,8 @@ const MAX_BODY_BYTES = 8 * 1024 * 1024;
 
 /** crt.sh can be slow for big domains, so this is longer than the default. */
 const TIMEOUT_MS = 30_000;
+const MAX_ATTEMPTS = 2;
+const RETRY_STATUS = new Set([502, 503, 504]);
 
 export type CtFetchOptions = Omit<FetchOptions, 'send'> & {
   /** Injectable for tests. Defaults to a real HTTP request. */
@@ -47,28 +49,40 @@ export async function fetchCt(
 
   const { send = requestOnce, ...fetchOptions } = options;
   const query = new URLSearchParams({ q: `%.${domain}`, output: 'json' });
-  const seen: { last?: RawResponse } = {};
+  let finalHttp: Awaited<ReturnType<typeof fetchHttp>> | undefined;
+  let finalSeen: { last?: RawResponse } = {};
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const seen: { last?: RawResponse } = {};
+    const http = await fetchHttp(`${CT_URL}?${query.toString()}`, {
+      ...fetchOptions,
+      timeoutMs: fetchOptions.timeoutMs ?? TIMEOUT_MS,
+      send: async (url, ip, sendOptions) => {
+        const response = await send(url, ip, { ...sendOptions, maxBodyBytes: MAX_BODY_BYTES });
+        seen.last = response;
+        return response;
+      },
+    });
+    finalHttp = http;
+    finalSeen = seen;
 
-  const http = await fetchHttp(`${CT_URL}?${query.toString()}`, {
-    ...fetchOptions,
-    timeoutMs: fetchOptions.timeoutMs ?? TIMEOUT_MS,
-    send: async (url, ip, sendOptions) => {
-      const response = await send(url, ip, { ...sendOptions, maxBodyBytes: MAX_BODY_BYTES });
-      seen.last = response;
-      return response;
-    },
-  });
-
-  if (http.error !== null) {
-    return failed(domain, { code: http.error.code, message: http.error.message });
+    const status = http.hops.at(-1)?.status ?? 0;
+    const retryable =
+      http.error?.code === 'TIMEOUT' ||
+      http.error?.code === 'CONNECTION_FAILED' ||
+      RETRY_STATUS.has(status);
+    if (!retryable || attempt === MAX_ATTEMPTS - 1) break;
   }
 
-  const status = http.hops.at(-1)?.status ?? 0;
+  if (finalHttp?.error !== null && finalHttp?.error !== undefined) {
+    return failed(domain, { code: finalHttp.error.code, message: finalHttp.error.message });
+  }
+
+  const status = finalHttp?.hops.at(-1)?.status ?? 0;
   if (status !== 200) {
     return failed(domain, { code: 'BAD_STATUS', message: `crt.sh answered with status ${status}` });
   }
 
-  const last = seen.last;
+  const last = finalSeen.last;
   if (last?.truncated === true) {
     return failed(domain, {
       code: 'INCOMPLETE',

@@ -103,6 +103,20 @@ describe('fetchCt', () => {
 
     expect(result?.error).toMatchObject({ code: 'BAD_STATUS' });
     expect(result?.names).toEqual([]);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries a transient crt.sh bad status and accepts the next answer', async () => {
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(answer('Bad Gateway', { status: 502 }))
+      .mockResolvedValueOnce(answer(JSON.stringify(ROWS)));
+
+    const result = await fetchCt('example.com', { resolve: resolving(), send });
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(result?.error).toBeNull();
+    expect(result?.names).toContain('example.com');
   });
 
   it('returns an error when the answer was cut short', async () => {

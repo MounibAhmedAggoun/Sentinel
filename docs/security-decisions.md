@@ -137,6 +137,15 @@ A running log. Add an entry whenever a security-relevant choice is made.
   healthy MTA-STS policy host was not available for a real end-to-end check
   in this change.
 
+## Phase 7 Certificate Transparency retries
+
+- **Decision:** crt.sh requests are attempted twice for timeout, connection
+  failure or 502/503/504 responses. The existing 30-second timeout and 8 MB
+  body cap remain in place.
+- **Limits:** A second Certificate Transparency source is not implemented
+  pending the roadmap decision. Live crt.sh reliability was not re-confirmed
+  in this change.
+
 ## Template
 
 - **Date:**
