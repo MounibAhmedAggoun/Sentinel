@@ -3,7 +3,9 @@ import { Command } from 'commander';
 import { checkScope, resolveTarget, type ResolveResult, type ScopeRules } from '@sentinel/core';
 import {
   buildReport,
+  checkTakeover,
   createResolver,
+  filterScopedSubdomains,
   RULE_CATALOG,
   DEFAULT_PORTS,
   evaluate,
@@ -628,5 +630,97 @@ program
   .action(() => {
     console.log(formatRuleList(RULE_CATALOG));
   });
+
+program
+  .command('recon')
+  .description('Check scoped Certificate Transparency hostnames for dangling CNAME records')
+  .requiredOption('--scope <file>', 'JSON file listing allowed include/exclude host patterns')
+  .requiredOption(
+    '--from-report <file>',
+    'Sentinel JSON report generated with --ct to supply candidate hostnames',
+  )
+  .option('--dns-server <list>', 'use these DNS servers for DNS checks, e.g. 1.1.1.1,8.8.8.8')
+  .option('--json', 'print the result as JSON instead of plain text', false)
+  .action(
+    async (options: { scope: string; fromReport: string; dnsServer?: string; json: boolean }) => {
+      const loadedScope = await loadScope(options.scope);
+      if (!loadedScope.ok) {
+        logger.error({ reason: loadedScope.error }, 'invalid scope');
+        process.exitCode = ExitCode.Usage;
+        return;
+      }
+
+      const reportOutcome = await validateReportFile(options.fromReport);
+      if (!reportOutcome.ok) {
+        logger.error({ reason: reportOutcome.error }, 'invalid report');
+        process.exitCode = ExitCode.Usage;
+        return;
+      }
+
+      let dnsServers: string[] | undefined;
+      if (options.dnsServer !== undefined) {
+        const servers = parseDnsServers(options.dnsServer);
+        if (!servers.ok) {
+          logger.error({ reason: servers.error }, 'invalid dns server');
+          process.exitCode = ExitCode.Usage;
+          return;
+        }
+        dnsServers = servers.servers;
+      }
+
+      const candidateNames = reportOutcome.report.ct?.names ?? [];
+      const { inScope, excluded } = filterScopedSubdomains(candidateNames, loadedScope.scope);
+      const resolver = createResolver(dnsServers);
+      const results = [];
+      for (const hostname of inScope) {
+        results.push(await checkTakeover(hostname, resolver));
+      }
+
+      const dangling = results.filter((entry) => entry.danglingTargets.length > 0);
+      const failed = results.filter((entry) => entry.error !== null);
+
+      if (options.json) {
+        console.log(
+          JSON.stringify(
+            {
+              sourceReport: options.fromReport,
+              checked: inScope.length,
+              excluded: excluded.length,
+              results,
+            },
+            null,
+            2,
+          ),
+        );
+      } else {
+        console.log(
+          `Sentinel recon: checked ${inScope.length} in-scope host(s), skipped ${excluded.length} out-of-scope host(s).`,
+        );
+        for (const entry of dangling) {
+          const providers = entry.matchedProviders
+            .map((match) => `${sanitize(match.target)} (${sanitize(match.provider)})`)
+            .join(', ');
+          console.log(
+            `  DANGLING  ${sanitize(entry.hostname)} -> ${entry.danglingTargets.map(sanitize).join(', ')}` +
+              (providers === '' ? '' : ` [${providers}]`),
+          );
+        }
+        for (const entry of failed) {
+          console.log(
+            `  ERROR     ${sanitize(entry.hostname)}: ${sanitize(entry.error?.code ?? 'ERROR')} (${sanitize(entry.error?.message ?? '')})`,
+          );
+        }
+        if (dangling.length === 0 && failed.length === 0) {
+          console.log('  No dangling CNAME targets observed.');
+        }
+      }
+
+      process.exitCode = decideExitCode({
+        modulesRun: Math.max(1, inScope.length),
+        modulesFailed: failed.length,
+        hasFindings: dangling.length > 0,
+      });
+    },
+  );
 
 await program.parseAsync();

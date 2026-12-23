@@ -198,6 +198,21 @@ A running log. Add an entry whenever a security-relevant choice is made.
   third-party Certificate Transparency log rather than scanning target hosts.
   Scope files may also be set in `--config` and resolve relative to it.
 
+## Phase 6 scoped subdomain takeover checks (`sentinel recon`)
+
+- **Decision:** `sentinel recon` takes an earlier `--ct` JSON report via
+  `--from-report` and a mandatory `--scope` file. Wildcards are dropped,
+  duplicates are removed, and only in-scope hostnames are queried with DNS
+  (`resolveCname`, `resolve4`, `resolve6`). Dangling CNAME targets are matched
+  against a curated hosted-service suffix list (`TAKEOVER_PROVIDERS`).
+- **Why:** Reusing saved CT reports avoids extra third-party `crt.sh` traffic
+  and enforcing `--scope` guarantees out-of-scope subdomains are never queried.
+  Findings stay strictly observational and never claim a host is claimable or
+  vulnerable.
+- **Limits:** Only DNS CNAME/A/AAAA checks run (no HTTP takeover body
+  fingerprinting, and no direct active subdomain brute-forcing). Transient DNS
+  errors are reported separately and never counted as dangling.
+
 ## Template
 
 - **Date:**

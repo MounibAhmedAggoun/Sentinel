@@ -33,3 +33,13 @@ export { buildReport, type AppliedSuppression, type BuildReportInput } from './r
 export { writeReport } from './report/write.js';
 export { reportSchema, SCHEMA_VERSION, type Report } from './report/schema.js';
 export { reportJsonSchema } from './report/json-schema.js';
+export {
+  checkTakeover,
+  filterScopedSubdomains,
+  matchTakeoverProvider,
+  TAKEOVER_PROVIDERS,
+  type ReconDnsResolver,
+  type ScopedSubdomains,
+  type TakeoverCheckResult,
+  type TakeoverProvider,
+} from './recon/takeover.js';
