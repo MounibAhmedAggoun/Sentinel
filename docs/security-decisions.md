@@ -82,6 +82,15 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Why:** Consistent submissions should make authorization, safety,
   reproducibility and documentation expectations explicit before review.
 
+## Rule registry (Engineering quality)
+
+- **Decision:** `RULE_REGISTRY` joins catalog metadata and rule documentation
+  by rule ID for runtime lookup. Catalog, stable IDs and documentation remain
+  independently checked for completeness.
+- **Why:** A central registered view prevents consumers from reconstructing
+  rule metadata/documentation relationships and fails immediately when a
+  catalog entry lacks documentation.
+
 ## Template
 
 - **Date:**
