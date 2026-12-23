@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['{core,scanner,cli,api}/{src,test}/**/*.test.ts'],
+    include: ['{core,scanner,cli,api,frontend}/{src,test}/**/*.test.ts'],
     passWithNoTests: true,
     coverage: {
       provider: 'v8',

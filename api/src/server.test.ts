@@ -117,6 +117,26 @@ describe('Sentinel API', () => {
     expect(diff.resolved).toEqual([]);
   });
 
+  it('serves dashboard assets with strict CSP when provided', async () => {
+    const withDashboard = createSentinelApi({
+      dashboard: { html: '<!doctype html><script src="/app.js"></script>', js: "'use strict';" },
+    });
+    await new Promise<void>((resolve) => withDashboard.server.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${(withDashboard.server.address() as AddressInfo).port}`;
+    try {
+      const htmlRes = await fetch(`${url}/`);
+      expect(htmlRes.status).toBe(200);
+      expect(htmlRes.headers.get('content-security-policy')).toContain("script-src 'self'");
+      expect(htmlRes.headers.get('x-content-type-options')).toBe('nosniff');
+
+      const jsRes = await fetch(`${url}/app.js`);
+      expect(jsRes.status).toBe(200);
+      expect(jsRes.headers.get('content-type')).toContain('application/javascript');
+    } finally {
+      await new Promise<void>((resolve) => withDashboard.server.close(() => resolve()));
+    }
+  });
+
   it('rejects non-JSON content types, malformed IDs, and oversized bodies', async () => {
     const wrongType = await fetch(`${baseUrl}/reports`, {
       method: 'POST',
