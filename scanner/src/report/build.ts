@@ -85,10 +85,26 @@ function redactHttp(result: HttpResult): HttpResult {
 function collectErrors(scan: ScanResult): ReportError[] {
   const errors: ReportError[] = [];
 
-  for (const key of ['a', 'aaaa', 'mx', 'ns', 'txt', 'caa', 'dmarcTxt'] as const) {
+  for (const key of [
+    'a',
+    'aaaa',
+    'mx',
+    'ns',
+    'txt',
+    'caa',
+    'dmarcTxt',
+    'mtaStsTxt',
+    'tlsRptTxt',
+  ] as const) {
     const lookup = scan.dns[key];
     if (!lookup.ok && lookup.error.code !== 'NODATA' && lookup.error.code !== 'NXDOMAIN') {
       errors.push({ module: `dns.${key}`, ...lookup.error });
+    }
+  }
+  for (const key of ['a', 'aaaa'] as const) {
+    const lookup = scan.dns.wildcard[key];
+    if (!lookup.ok && lookup.error.code !== 'NODATA' && lookup.error.code !== 'NXDOMAIN') {
+      errors.push({ module: `dns.wildcard.${key}`, ...lookup.error });
     }
   }
   if (scan.http.error !== null) errors.push({ module: 'http', ...scan.http.error });

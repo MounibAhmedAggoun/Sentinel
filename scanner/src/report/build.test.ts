@@ -84,6 +84,45 @@ describe('buildReport', () => {
     expect(build(scan).errors).toEqual([{ module: 'dns.mx', code: 'TIMEOUT', message: 'slow' }]);
   });
 
+  it('lists MTA-STS and TLS-RPT lookup failures as errors', () => {
+    const base = makeScan();
+    const scan = {
+      ...base,
+      dns: {
+        ...base.dns,
+        mtaStsTxt: { ok: false as const, error: { code: 'TIMEOUT' as const, message: 'slow' } },
+        tlsRptTxt: {
+          ok: false as const,
+          error: { code: 'SERVFAIL' as const, message: 'dns failed' },
+        },
+      },
+    };
+
+    expect(build(scan).errors).toEqual([
+      { module: 'dns.mtaStsTxt', code: 'TIMEOUT', message: 'slow' },
+      { module: 'dns.tlsRptTxt', code: 'SERVFAIL', message: 'dns failed' },
+    ]);
+  });
+
+  it('lists wildcard lookup failures but not NXDOMAIN as errors', () => {
+    const base = makeScan();
+    const scan = {
+      ...base,
+      dns: {
+        ...base.dns,
+        wildcard: {
+          ...base.dns.wildcard,
+          a: { ok: false as const, error: { code: 'TIMEOUT' as const, message: 'slow' } },
+          aaaa: { ok: false as const, error: { code: 'NXDOMAIN' as const, message: 'absent' } },
+        },
+      },
+    };
+
+    expect(build(scan).errors).toEqual([
+      { module: 'dns.wildcard.a', code: 'TIMEOUT', message: 'slow' },
+    ]);
+  });
+
   it('lists HTTP failures as errors', () => {
     const base = makeScan();
     const scan = {

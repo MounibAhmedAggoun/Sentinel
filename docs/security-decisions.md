@@ -109,6 +109,12 @@ A running log. Add an entry whenever a security-relevant choice is made.
   workflow requires a `v0.3.0` tag, matching CLI package version and trusted
   publishing configuration to be valid before npm publication.
 
+## Phase 7 DNS report errors
+
+- **Decision:** Report errors include failed MTA-STS and TLS-RPT TXT lookups
+  and failed wildcard A/AAAA probes. NXDOMAIN and NODATA remain normal DNS
+  absence answers and are not reported as scan errors.
+
 ## Template
 
 - **Date:**
