@@ -105,6 +105,26 @@ describe('fetchHttp', () => {
     expect(result.hops).toHaveLength(1);
   });
 
+  it('keeps a timeout instead of replacing it with an unreachable address error', async () => {
+    const resolve = vi.fn(async (): Promise<ResolveResult> =>
+      Promise.resolve({
+        allowed: true,
+        hostname: 'example.com',
+        ips: ['93.184.216.34', '2606:2800:220:1:248:1893:25c8:1946'],
+      }),
+    );
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(new HttpRequestError('TIMEOUT', 'no response within 10000ms'))
+      .mockRejectedValueOnce(
+        new HttpRequestError('CONNECTION_FAILED', 'connect ENETUNREACH 2606:2800:220::1'),
+      );
+
+    const result = await fetchHttp('https://example.com/', { resolve, send });
+
+    expect(result.error).toEqual({ code: 'TIMEOUT', message: 'no response within 10000ms' });
+  });
+
   it('parses cookie flags without storing values', async () => {
     const send = vi
       .fn()

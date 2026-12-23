@@ -65,7 +65,7 @@ export async function fetchHttp(startUrl: string, options: FetchOptions = {}): P
     // Try each validated address in order. Only a refused connection or a
     // timeout moves on to the next one. Any other error stops here.
     let response: RawResponse | undefined;
-    let lastError: unknown;
+    let selectedError: unknown;
     for (const ip of target.ips) {
       try {
         response = await send(current, ip, {
@@ -74,16 +74,22 @@ export async function fetchHttp(startUrl: string, options: FetchOptions = {}): P
         });
         break;
       } catch (err) {
-        lastError = err;
         const code = err instanceof HttpRequestError ? err.code : 'UNKNOWN';
+        if (
+          selectedError === undefined ||
+          (code === 'TIMEOUT' &&
+            !(selectedError instanceof HttpRequestError && selectedError.code === 'TIMEOUT'))
+        ) {
+          selectedError = err;
+        }
         if (code !== 'CONNECTION_FAILED' && code !== 'TIMEOUT') break;
       }
     }
     if (response === undefined) {
-      const e = lastError instanceof HttpRequestError ? lastError : null;
+      const e = selectedError instanceof HttpRequestError ? selectedError : null;
       return fail(result, {
         code: e?.code ?? 'UNKNOWN',
-        message: lastError instanceof Error ? lastError.message : 'unknown error',
+        message: selectedError instanceof Error ? selectedError.message : 'unknown error',
       });
     }
 

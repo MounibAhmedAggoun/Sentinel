@@ -115,6 +115,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
   and failed wildcard A/AAAA probes. NXDOMAIN and NODATA remain normal DNS
   absence answers and are not reported as scan errors.
 
+## Phase 7 request errors
+
+- **Decision:** When all fallback addresses fail for a request, Sentinel keeps
+  a timeout error ahead of a later connection failure. Otherwise the first
+  structured request error encountered is retained.
+- **Why:** A later IPv6 ENETUNREACH result can otherwise hide a real timeout
+  from an earlier address.
+
 ## Template
 
 - **Date:**
