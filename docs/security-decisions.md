@@ -27,6 +27,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
   what should remain supported; all exports of the two entry points are the
   starting point for that review.
 
+## Coverage reporting (Engineering quality)
+
+- **Decision:** Vitest/V8 coverage runs in CI on Node 24 and reports text,
+  JSON summary, and LCOV output. Coverage includes core, scanner, and CLI
+  source while excluding test files.
+- **Badge:** The README badge records the verified local line coverage;
+  regenerate it with `npm run test:coverage` when coverage changes.
+
 ## Template
 
 - **Date:**
