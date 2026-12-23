@@ -16,6 +16,17 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Known gap:** SARIF code-scanning upload and non-file SARIF location display
   remain to be tested before that optional follow-up is enabled.
 
+## API documentation (N-13)
+
+- **Decision:** TypeDoc generates the public API reference from the exported
+  entry points of `core/src/index.ts` and `scanner/src/index.ts`. Generated
+  output is under `docs/api/` and is not committed.
+- **Why:** Source exports are the public API boundary, and CI can verify that
+  pages build without warnings and that generated local links resolve.
+- **Known gap:** The public API surface still needs an explicit decision about
+  what should remain supported; all exports of the two entry points are the
+  starting point for that review.
+
 ## Template
 
 - **Date:**

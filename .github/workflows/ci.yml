@@ -25,6 +25,8 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm test
+      - run: npm run docs:api
+      - run: npm run docs:api:links
       # Builds the CLI bundle and runs it, so a broken bundle fails CI.
       - run: npm run build --workspace cli
       - run: node cli/dist/index.js --version

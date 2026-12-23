@@ -206,10 +206,13 @@ npm test                # tests only
 npm run build --workspace cli   # build the CLI bundle
 npm run mutation        # mutation testing on net-guard
 npm run export-schema   # regenerate docs/report.schema.json
+npm run docs:api        # generate TypeDoc API pages
+npm run docs:api:links  # check local links in generated API pages
 ```
 
 ## Documentation
 
+- API reference: run `npm run docs:api` and open `docs/api/index.html` (generated output is not committed)
 - [`docs/security-decisions.md`](docs/security-decisions.md): why each security choice was made
 - [`docs/threat-model.md`](docs/threat-model.md): threat model (in progress)
 - [`docs/report.schema.json`](docs/report.schema.json): the report format
