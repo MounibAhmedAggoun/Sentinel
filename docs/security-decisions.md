@@ -98,6 +98,17 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Why:** Operators need extra diagnostics without changing normal terminal
   report output or default log detail.
 
+## Release 0.3.0 (Phase 4)
+
+- **Decision:** The next release version is 0.3.0. Published CLI metadata,
+  workspace metadata and lockfile state should match that version before a tag
+  is created.
+- **Why:** Everything added after 0.2.0 is unpublished, including later rules,
+  report schema 1.8 and new flags.
+- **Release gate:** Publishing remains a separate operational step. The release
+  workflow requires a `v0.3.0` tag, matching CLI package version and trusted
+  publishing configuration to be valid before npm publication.
+
 ## Template
 
 - **Date:**

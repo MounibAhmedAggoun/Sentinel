@@ -97,19 +97,31 @@ never as a finding.
 
 ## Options
 
-| Option                     | Meaning                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------ |
-| `--ports <list>`           | Ports to check, from the allowlist, e.g. `80,443`                                    |
-| `--format <name>`          | Print `table` (default), `markdown` or `html`                                        |
-| `--fail-on <severity>`     | Exit 1 on a finding at or above `informational`, `low` (default), `medium` or `high` |
-| `--only <rules>`           | Report only these rules, e.g. `HTTP-001,TLS-002`                                     |
-| `--skip <rules>`           | Leave these rules out of the report, e.g. `DNS-003`                                  |
-| `--json <file>`            | Also write the full report to a JSON file                                            |
-| `--max-duration <seconds>` | Stop the scan after this long (1 to 3600, default 120)                               |
-| `--timeout <seconds>`      | Limit for each HTTP request, TCP connection and TLS handshake (1 to 60)              |
-| `--concurrency <number>`   | TCP port checks run at once (1 to 20, default 5)                                     |
-| `--probe-legacy-tls`       | Also probe for TLS 1.0, 1.1 and 1.3 support (a few extra handshakes)                 |
-| `--allow-private`          | Allow private and loopback addresses, for local testing only                         |
+| Option                     | Meaning                                                                    |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `--ports <list>`           | Ports to check, from the allowlist, e.g. `80,443`                          |
+| `--expected-ports <list>`  | Ports treated as expected open; sensitive findings become informational    |
+| `--format <name>`          | Print `table` (default), `markdown`, `html`, `junit` or `sarif`            |
+| `--fail-on <severity>`     | Exit 1 on a finding at or above `informational`, `low`, `medium` or `high` |
+| `--only <rules>`           | Report only these rules, e.g. `HTTP-001,TLS-002`                           |
+| `--skip <rules>`           | Leave these rules out of the report, e.g. `DNS-003`                        |
+| `--json <file>`            | Also write the full report to a JSON file                                  |
+| `--ct`                     | Include names from public Certificate Transparency logs                    |
+| `--baseline <file>`        | Report findings not already present in an earlier report                   |
+| `--suppressions <file>`    | Suppress listed findings with reason and optional expiry                   |
+| `--config <file>`          | Read supported options from JSON; command-line flags take precedence       |
+| `--user-agent <text>`      | Set the HTTP User-Agent                                                    |
+| `--max-redirects <n>`      | Follow at most 1 to 10 redirects                                           |
+| `--dns-server <list>`      | Use up to four DNS servers for DNS checks                                  |
+| `--max-duration <seconds>` | Stop the scan after this long (1 to 3600, default 120)                     |
+| `--timeout <seconds>`      | Limit each request, connection or handshake (1 to 60)                      |
+| `--concurrency <number>`   | TCP port checks run at once (1 to 20, default 5)                           |
+| `--probe-legacy-tls`       | Also probe legacy TLS support                                              |
+| `--verbose`                | Add debug logging on stderr                                                |
+| `--allow-private`          | Allow private and loopback addresses, for local testing only               |
+
+Baselines and suppressions accept report/config files supplied by the caller.
+The config file cannot enable `allow-private`.
 
 Exit codes: `0` clean, `1` findings at or above the `--fail-on` severity (default
 `low`), `2` usage error, `3` scan error (including a scan that exceeds
@@ -121,6 +133,22 @@ check, and the two options cannot be used together. To see every rule and its ID
 ```bash
 node cli/dist/index.js rules list
 ```
+
+## GitHub Action
+
+Use the repository action to scan an authorized target from a workflow:
+
+```yaml
+- uses: MounibAhmedAggoun/Sentinel@v0.3.0
+  with:
+    target: example.com
+    ports: '443'
+    fail-on: high
+```
+
+The action builds repository code at the selected ref. It writes Markdown to
+the job log and step summary, a JSON report to the runner temporary directory,
+and exposes `exit-code` and `report-path` outputs.
 
 ## Safety model
 
