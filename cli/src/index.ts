@@ -121,6 +121,7 @@ program
     'time limit for each HTTP request, TCP connection and TLS handshake (1 to 60)',
   )
   .option('--concurrency <number>', 'how many TCP port checks run at once (1 to 20, default 5)')
+  .option('--verbose', 'show additional debug logging for the scan', false)
   .action(
     async (
       rawTarget: string,
@@ -144,10 +145,12 @@ program
         timeout?: string;
         concurrency?: string;
         config?: string;
+        verbose: boolean;
       },
       command: Command,
     ) => {
       let options = cliOptions;
+      if (options.verbose) logger.level = 'debug';
       try {
         // A config file applies only when it is named with --config. Flags given on
         // the command line win over it.
@@ -331,6 +334,16 @@ program
         }
 
         logger.info({ target }, 'scan requested');
+        logger.debug(
+          {
+            ports,
+            expectedPorts,
+            format: outputFormat.format,
+            ct: options.ct,
+            dnsServers,
+          },
+          'scan options',
+        );
 
         // One clock for the whole scan. A step that runs past it, or a step that
         // would start after it, stops the scan.
@@ -359,7 +372,10 @@ program
             ? Promise.resolve(result)
             : resolveTarget(host, opts);
 
+        logger.debug({ module: 'dns' }, 'starting scan module');
         const dns = await withDeadline(() => resolveDns(target, createResolver(dnsServers)));
+        logger.debug({ module: 'dns' }, 'finished scan module');
+        logger.debug({ module: 'http' }, 'starting scan module');
         const http = await withDeadline(() =>
           fetchHttp(`https://${target}/`, {
             allowPrivate,
@@ -368,6 +384,8 @@ program
             ...requestOptions,
           }),
         );
+        logger.debug({ module: 'http' }, 'finished scan module');
+        logger.debug({ module: 'httpPlain' }, 'starting scan module');
         const httpPlain = await withDeadline(() =>
           fetchHttp(`http://${target}/`, {
             allowPrivate,
@@ -376,6 +394,8 @@ program
             ...requestOptions,
           }),
         );
+        logger.debug({ module: 'httpPlain' }, 'finished scan module');
+        logger.debug({ module: 'securityTxt' }, 'starting scan module');
         const securityTxt = await withDeadline(() =>
           fetchSecurityTxt(target, {
             allowPrivate,
@@ -384,6 +404,8 @@ program
             ...requestOptions,
           }),
         );
+        logger.debug({ module: 'securityTxt' }, 'finished scan module');
+        logger.debug({ module: 'counterpart' }, 'starting scan module');
         const counterpart = await withDeadline(() =>
           fetchCounterpart(target, {
             allowPrivate,
@@ -392,9 +414,12 @@ program
             ...requestOptions,
           }),
         );
+        logger.debug({ module: 'counterpart' }, 'finished scan module');
         const ct = options.ct
           ? await withDeadline(() => fetchCt(target, { allowPrivate, ...timeoutOption }))
           : null;
+        if (options.ct) logger.debug({ module: 'ct' }, 'finished scan module');
+        logger.debug({ module: 'tcp' }, 'starting scan module');
         const tcp = await withDeadline(() =>
           scanPorts(target, {
             ports,
@@ -404,6 +429,8 @@ program
             ...concurrencyOption,
           }),
         );
+        logger.debug({ module: 'tcp' }, 'finished scan module');
+        logger.debug({ module: 'tls' }, 'starting scan module');
         const tls = await withDeadline(() =>
           scanTls(target, {
             allowPrivate,
@@ -412,6 +439,7 @@ program
             ...timeoutOption,
           }),
         );
+        logger.debug({ module: 'tls' }, 'finished scan module');
 
         const scan = { target, dns, http, httpPlain, securityTxt, counterpart, ct, tcp, tls };
         // The scan always runs every check. --only and --skip choose what is reported.

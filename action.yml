@@ -61,6 +61,10 @@ inputs:
     description: Per-request time limit in seconds.
     required: false
     default: ''
+  verbose:
+    description: Show additional debug logging.
+    required: false
+    default: 'false'
 
 outputs:
   exit-code:
@@ -107,6 +111,7 @@ runs:
         INPUT_DNS_SERVER: ${{ inputs.dns-server }}
         INPUT_MAX_DURATION: ${{ inputs.max-duration }}
         INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_VERBOSE: ${{ inputs.verbose }}
       run: |
         set -uo pipefail
 
@@ -136,6 +141,9 @@ runs:
         append_input --dns-server "$INPUT_DNS_SERVER"
         append_input --max-duration "$INPUT_MAX_DURATION"
         append_input --timeout "$INPUT_TIMEOUT"
+        if [[ "${INPUT_VERBOSE,,}" == "true" ]]; then
+          args+=(--verbose)
+        fi
         if [[ "${INPUT_CT,,}" == "true" ]]; then
           args+=(--ct)
         fi

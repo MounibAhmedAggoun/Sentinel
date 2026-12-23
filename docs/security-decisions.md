@@ -91,6 +91,13 @@ A running log. Add an entry whenever a security-relevant choice is made.
   rule metadata/documentation relationships and fails immediately when a
   catalog entry lacks documentation.
 
+## Verbose logging (Engineering quality)
+
+- **Decision:** `--verbose` raises the CLI logger to debug level and emits
+  additional scan-option and module phase messages on stderr.
+- **Why:** Operators need extra diagnostics without changing normal terminal
+  report output or default log detail.
+
 ## Template
 
 - **Date:**

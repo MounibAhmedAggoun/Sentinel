@@ -213,6 +213,9 @@ npm run docs:api        # generate TypeDoc API pages
 npm run docs:api:links  # check local links in generated API pages
 ```
 
+Add `--verbose` to a scan command to enable additional debug logging on stderr;
+normal output and default log detail remain unchanged.
+
 Commits use Conventional Commits and are checked locally by commitlint. Staged
 JavaScript, TypeScript, JSON, YAML and Markdown files are formatted and linted
 by the Husky pre-commit hook.
