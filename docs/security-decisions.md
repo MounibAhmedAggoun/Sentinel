@@ -162,6 +162,14 @@ A running log. Add an entry whenever a security-relevant choice is made.
 - **Limits:** The existing exact report-schema compatibility decision is not
   changed. Optional report fields should be reviewed during that decision.
 
+## Phase 7 dangling counterpart CNAME
+
+- **Decision:** Counterpart checks use `resolveCname` and address lookups to
+  detect CNAME targets that have no A or AAAA answer. Dangling targets are
+  included in HTTP-022 evidence and report schema 1.12.
+- **Limits:** This uses the process/system resolver rather than Sentinel's
+  optional `--dns-server` list, and DNSSEC remains undecided.
+
 ## Template
 
 - **Date:**

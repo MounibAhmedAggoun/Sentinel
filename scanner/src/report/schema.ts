@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const SCHEMA_VERSION = '1.10';
+export const SCHEMA_VERSION = '1.12';
 
 const severity = z.enum(['informational', 'low', 'medium', 'high']);
 
@@ -159,6 +159,7 @@ const counterpart = z
   .object({
     hostname: z.string(),
     resolves: z.boolean(),
+    danglingCnameTargets: z.array(z.string()),
     http: httpResult.nullable(),
   })
   .nullable();

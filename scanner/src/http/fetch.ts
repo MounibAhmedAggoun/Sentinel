@@ -17,6 +17,8 @@ export interface FetchOptions {
     ip: string,
     options: { timeoutMs: number; userAgent?: string },
   ) => Promise<RawResponse>;
+  /** Injectable dangling-CNAME check for the counterpart name. */
+  danglingCnameTargets?: (hostname: string) => Promise<string[]>;
 }
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);

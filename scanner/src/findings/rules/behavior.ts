@@ -62,7 +62,13 @@ export const behaviorRules: Rule = (scan) => {
         title: 'Apex and www counterpart name not observed in DNS',
         severity: 'informational',
         description: `${counterpart.hostname} has no address in DNS, while ${scan.target} was scanned. Visitors who type the other form of the name will not reach the site. Many sites use only one of the two names on purpose.`,
-        evidence: { hostname: counterpart.hostname },
+        evidence:
+          counterpart.danglingCnameTargets.length > 0
+            ? {
+                hostname: counterpart.hostname,
+                danglingCnameTargets: counterpart.danglingCnameTargets,
+              }
+            : { hostname: counterpart.hostname },
         remediation: `Consider adding a DNS record for ${counterpart.hostname} that redirects visitors to ${scan.target}, if visitors are likely to use that name.`,
       });
     } else if (counterpart.http !== null && counterpart.http.error === null) {

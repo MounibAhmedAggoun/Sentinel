@@ -58,8 +58,33 @@ describe('fetchCounterpart', () => {
 
     const result = await fetchCounterpart('example.com', { resolve, send });
 
-    expect(result).toEqual({ hostname: 'www.example.com', resolves: false, http: null });
+    expect(result).toEqual({
+      hostname: 'www.example.com',
+      resolves: false,
+      danglingCnameTargets: [],
+      http: null,
+    });
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('keeps dangling CNAME targets on a counterpart that does not resolve', async () => {
+    const send = vi.fn();
+    const resolve = vi
+      .fn()
+      .mockResolvedValue({ allowed: false, reason: 'hostname did not resolve' });
+
+    const result = await fetchCounterpart('example.com', {
+      resolve,
+      send,
+      danglingCnameTargets: async () => ['missing.example.net'],
+    });
+
+    expect(result).toEqual({
+      hostname: 'www.example.com',
+      resolves: false,
+      danglingCnameTargets: ['missing.example.net'],
+      http: null,
+    });
   });
 
   it('does not call a blocked address "not resolving"', async () => {
@@ -100,6 +125,11 @@ describe('fetchCounterpart', () => {
   it('treats a real, non-existent name as not resolving (real DNS)', async () => {
     const result = await fetchCounterpart('sentinel-test.invalid');
 
-    expect(result).toEqual({ hostname: 'www.sentinel-test.invalid', resolves: false, http: null });
+    expect(result).toEqual({
+      hostname: 'www.sentinel-test.invalid',
+      resolves: false,
+      danglingCnameTargets: [],
+      http: null,
+    });
   }, 20_000);
 });

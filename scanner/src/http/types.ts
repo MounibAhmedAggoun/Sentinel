@@ -83,6 +83,8 @@ export interface CounterpartResult {
   hostname: string;
   /** False when that name did not resolve in DNS, so no request was made. */
   resolves: boolean;
+  /** CNAME targets when the counterpart has a dangling CNAME; otherwise empty. */
+  danglingCnameTargets: string[];
   /** The HTTPS result for that name. Null when it did not resolve. */
   http: HttpResult | null;
 }

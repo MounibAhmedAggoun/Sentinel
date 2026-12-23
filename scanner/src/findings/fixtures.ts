@@ -100,6 +100,7 @@ export function makeScan(overrides: Partial<ScanResult> = {}): ScanResult {
     counterpart: {
       hostname: 'www.example.com',
       resolves: true,
+      danglingCnameTargets: [],
       http: {
         startUrl: 'https://www.example.com/',
         finalUrl: 'https://example.com/',

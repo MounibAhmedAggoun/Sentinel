@@ -5,7 +5,7 @@
   "properties": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.10"
+      "const": "1.12"
     },
     "tool": {
       "type": "object",
@@ -1078,6 +1078,12 @@
             "resolves": {
               "type": "boolean"
             },
+            "danglingCnameTargets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
             "http": {
               "anyOf": [
                 {
@@ -1203,7 +1209,7 @@
               ]
             }
           },
-          "required": ["hostname", "resolves", "http"],
+          "required": ["hostname", "resolves", "danglingCnameTargets", "http"],
           "additionalProperties": false
         },
         {

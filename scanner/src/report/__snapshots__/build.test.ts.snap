@@ -3,6 +3,7 @@
 exports[`buildReport > matches a snapshot 1`] = `
 {
   "counterpart": {
+    "danglingCnameTargets": [],
     "hostname": "www.example.com",
     "http": {
       "error": null,
@@ -297,7 +298,7 @@ exports[`buildReport > matches a snapshot 1`] = `
     "dnsServers": [],
     "userAgent": null,
   },
-  "schemaVersion": "1.10",
+  "schemaVersion": "1.12",
   "securityTxt": {
     "contentType": "text/plain",
     "error": null,

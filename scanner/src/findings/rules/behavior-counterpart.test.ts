@@ -16,6 +16,7 @@ function answering(status: number, url = 'https://www.example.com/'): Counterpar
   return {
     hostname: 'www.example.com',
     resolves: true,
+    danglingCnameTargets: [],
     http: {
       startUrl: 'https://www.example.com/',
       finalUrl: url,
@@ -45,7 +46,12 @@ describe('apex and www counterpart (HTTP-022, HTTP-023)', () => {
 
   it('notes a counterpart name that does not exist in DNS', () => {
     const findings = behaviorRules(
-      withCounterpart({ hostname: 'www.example.com', resolves: false, http: null }),
+      withCounterpart({
+        hostname: 'www.example.com',
+        resolves: false,
+        danglingCnameTargets: [],
+        http: null,
+      }),
     );
 
     expect(findings.map((f) => f.ruleId)).toEqual([RULE_IDS.HTTP_COUNTERPART_NOT_RESOLVED]);
@@ -54,6 +60,22 @@ describe('apex and www counterpart (HTTP-022, HTTP-023)', () => {
       evidence: { hostname: 'www.example.com' },
     });
     expect(findings[0]?.remediation).not.toBe('');
+  });
+
+  it('includes dangling CNAME targets in counterpart evidence', () => {
+    const findings = behaviorRules(
+      withCounterpart({
+        hostname: 'www.example.com',
+        resolves: false,
+        danglingCnameTargets: ['missing.example.net'],
+        http: null,
+      }),
+    );
+
+    expect(findings[0]?.evidence).toEqual({
+      hostname: 'www.example.com',
+      danglingCnameTargets: ['missing.example.net'],
+    });
   });
 
   it('notes a counterpart that answers 200 on its own name', () => {
@@ -94,14 +116,26 @@ describe('apex and www counterpart (HTTP-022, HTTP-023)', () => {
 
   it('does not note a name that resolves but has no HTTP result', () => {
     expect(
-      ids(withCounterpart({ hostname: 'www.example.com', resolves: true, http: null })),
+      ids(
+        withCounterpart({
+          hostname: 'www.example.com',
+          resolves: true,
+          danglingCnameTargets: [],
+          http: null,
+        }),
+      ),
     ).toEqual([]);
   });
 
   it('never claims a site is vulnerable', () => {
     const findings = [
       ...behaviorRules(
-        withCounterpart({ hostname: 'www.example.com', resolves: false, http: null }),
+        withCounterpart({
+          hostname: 'www.example.com',
+          resolves: false,
+          danglingCnameTargets: [],
+          http: null,
+        }),
       ),
       ...behaviorRules(withCounterpart(answering(200))),
     ];
